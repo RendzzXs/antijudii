@@ -1,0 +1,2786 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>STOP JUDOL & ANTI PMO — Self-Control & Recovery Tracker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            cyber: {
+              bg: '#050811',
+              card: 'rgba(13, 19, 38, 0.72)',
+              border: 'rgba(56, 189, 248, 0.16)',
+              blue: '#0EA5E9',
+              purple: '#8B5CF6',
+              emerald: '#10B981',
+              danger: '#F43F5E',
+            }
+          },
+          boxShadow: {
+            'neon-blue': '0 0 20px rgba(14, 165, 233, 0.25)',
+            'neon-emerald': '0 0 22px rgba(16, 185, 129, 0.35)',
+            'neon-purple': '0 0 20px rgba(139, 92, 246, 0.25)',
+            'neon-danger': '0 0 20px rgba(244, 63, 94, 0.3)',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #050811;
+      color: #F8FAFC;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      background-image: 
+        radial-gradient(circle at 15% 10%, rgba(14, 165, 233, 0.12) 0%, transparent 38%),
+        radial-gradient(circle at 85% 22%, rgba(139, 92, 246, 0.12) 0%, transparent 42%),
+        radial-gradient(circle at 50% 88%, rgba(16, 185, 129, 0.08) 0%, transparent 45%);
+      min-height: 100vh;
+    }
+
+    /* Cyber Grid Overlay */
+    .cyber-grid {
+      background-size: 32px 32px;
+      background-image: 
+        linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+    }
+
+    /* Dark Glassmorphism Card */
+    .glass-card {
+      background: linear-gradient(145deg, rgba(16, 24, 48, 0.78), rgba(9, 14, 29, 0.88));
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.7);
+    }
+
+    .glass-card-highlight {
+      background: linear-gradient(145deg, rgba(17, 27, 54, 0.85), rgba(10, 15, 30, 0.92));
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      box-shadow: 0 12px 36px -8px rgba(14, 165, 233, 0.18);
+    }
+
+    /* Shimmer Animation for Progress Bar */
+    @keyframes shimmer {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+
+    .progress-shimmer::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.28), transparent);
+      animation: shimmer 2.4s infinite;
+    }
+
+    /* Pulse Ring */
+    @keyframes pulse-glow {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.6; transform: scale(1.15); }
+    }
+
+    .status-dot {
+      animation: pulse-glow 2s infinite ease-in-out;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #050811;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1E293B;
+      border-radius: 9999px;
+    }
+
+    /* Modal Backdrop Transition */
+    .modal-backdrop {
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
+    .modal-content {
+      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
+    }
+
+    /* Slide-over Drawer Transition */
+    .drawer-backdrop {
+      transition: opacity 0.28s ease, visibility 0.28s ease;
+    }
+    .drawer-panel {
+      transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Breathing Ring Animation */
+    .breath-ring {
+      transition: transform 4s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 2s ease, border-color 1.5s ease;
+    }
+  </style>
+</head>
+<body class="cyber-grid antialiased selection:bg-sky-500 selection:text-white pb-24">
+
+  <!-- Main Mobile Container (max-w-[480px] mobile-first) -->
+  <div class="max-w-[480px] mx-auto px-4 pt-5 space-y-5">
+
+    <!-- 1. HEADER, SAPAAN NAMA OPSIONAL & NAVIGASI GARIS 3 -->
+    <header class="space-y-3">
+      <div class="flex items-start justify-between gap-3">
+        <div class="min-w-0 flex-1">
+          <div id="headerBadgePill" class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 mb-2">
+            <span id="headerBadgeDot" class="w-2 h-2 rounded-full bg-emerald-400 status-dot"></span>
+            <span id="headerBadgeText" class="text-[11px] font-mono font-bold tracking-wider text-emerald-400 uppercase">CLEAN MODE: ACTIVE</span>
+          </div>
+          <h1 class="text-2xl font-black tracking-tight text-white flex items-center gap-2">
+            <span id="headerMainTitle" class="bg-gradient-to-r from-sky-400 via-indigo-400 to-emerald-400 bg-clip-text text-transparent">STOP JUDOL</span>
+          </h1>
+          <p id="headerSubtitle" class="text-xs text-slate-400 font-medium mt-0.5 leading-snug">Kendalikan Hidupmu, Amankan Uangmu</p>
+        </div>
+
+        <!-- Aksi Header Kanan: Pengaturan Depo (khusus Judol) + Tombol Garis 3 -->
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="headerDepoBtn" onclick="openSettingsModal()" aria-label="Atur Target Deposit" class="glass-card p-2.5 rounded-2xl text-slate-300 hover:text-sky-400 hover:border-sky-500/40 transition active:scale-95 flex flex-col items-center gap-0.5">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+            </svg>
+            <span class="text-[9px] font-semibold tracking-tight">Depo/Hari</span>
+          </button>
+
+          <!-- Tombol Garis 3 (Hamburger Menu) -->
+          <button onclick="openNavDrawer()" aria-label="Buka Menu Navigasi" class="glass-card-highlight p-3 rounded-2xl text-white hover:text-sky-400 hover:border-sky-400/50 transition active:scale-95 flex items-center justify-center">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Baris Identitas Nama Opsional (Klik untuk isi/ubah nama) -->
+      <div onclick="openNameModal()" class="cursor-pointer glass-card px-3.5 py-2.5 rounded-2xl flex items-center justify-between gap-2 hover:border-sky-500/40 transition active:scale-[0.99]">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-7 h-7 rounded-xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-sky-400 shrink-0">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
+              <circle cx="12" cy="7" r="4"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <p id="headerUserGreeting" class="text-xs font-bold text-white truncate">Halo, Pejuang Kebebasan!</p>
+            <p class="text-[10px] text-slate-400 truncate">Ketuk untuk mengisi atau mengubah nama panggilanmu (opsional)</p>
+          </div>
+        </div>
+        <span class="shrink-0 px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700/80 text-[10px] font-mono font-bold text-sky-300 flex items-center gap-1">
+          <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+          <span>NAMA</span>
+        </span>
+      </div>
+    </header>
+
+    <!-- =====================================================================
+         HALAMAN 1: VIEW STOP JUDOL
+         ===================================================================== -->
+    <main id="viewJudol" class="space-y-5">
+      <!-- KARTU UTAMA: PROGRESS, POIN PERSENTASE (%), STREAK & UANG DISELAMATKAN -->
+      <section class="glass-card-highlight rounded-3xl p-5 relative overflow-hidden">
+        <!-- Decorative Corner Glow -->
+        <div class="absolute -top-12 -right-12 w-36 h-36 bg-sky-500/15 rounded-full blur-2xl pointer-events-none"></div>
+        <div class="absolute -bottom-12 -left-12 w-36 h-36 bg-emerald-500/15 rounded-full blur-2xl pointer-events-none"></div>
+
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <span id="activePeriodBadge" class="text-[11px] font-mono font-bold uppercase tracking-wider text-sky-400">DESEMBER 2026</span>
+            <h2 class="text-sm font-semibold text-slate-300 mt-0.5">Poin Persentase Kebebasan</h2>
+          </div>
+          <div class="text-right">
+            <span id="percentageDisplay" class="text-3xl font-mono font-black text-white tracking-tight">0.0%</span>
+          </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="w-full h-3.5 bg-slate-900/90 rounded-full p-0.5 border border-slate-700/60 overflow-hidden mb-2">
+          <div id="progressBarFill" class="h-full rounded-full bg-gradient-to-r from-sky-500 via-indigo-500 to-emerald-400 transition-all duration-500 ease-out relative progress-shimmer" style="width: 0%"></div>
+        </div>
+
+        <div class="flex items-center justify-between text-[11px] text-slate-400 font-medium mb-4">
+          <span id="progressFractionText">0 / 25 Hari Aktif Bersih</span>
+          <span id="targetRuleHint" class="text-sky-400/90 font-mono">Target: 100% Menang</span>
+        </div>
+
+        <!-- 2 Metrik Utama: Streak & Saldo Diselamatkan -->
+        <div class="grid grid-cols-2 gap-3 pt-3 border-t border-slate-800/80">
+          <!-- Streak Bersih -->
+          <div class="bg-slate-950/60 border border-slate-800/90 rounded-2xl p-3 flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                <path d="m9 12 2 2 4-4"/>
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <p class="text-[11px] text-slate-400 font-medium truncate">Streak Bersih</p>
+              <p class="text-base font-mono font-extrabold text-white"><span id="streakCountDisplay">0</span> <span class="text-xs font-sans font-semibold text-emerald-400">Hari</span></p>
+            </div>
+          </div>
+
+          <!-- Uang Diselamatkan -->
+          <div onclick="openSettingsModal()" class="cursor-pointer bg-slate-950/60 border border-slate-800/90 hover:border-sky-500/40 transition rounded-2xl p-3 flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-sky-400 shrink-0">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="20" height="14" x="2" y="5" rx="2"/>
+                <line x1="2" x2="22" y1="10" y2="10"/>
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <p class="text-[11px] text-slate-400 font-medium truncate">Uang Aman</p>
+              <p id="savedMoneyDisplay" class="text-sm font-mono font-extrabold text-sky-300 truncate">Rp 0</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. LOGIKA KALENDER & CHECK-IN HARIAN -->
+      <section class="glass-card rounded-3xl p-5 space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-400">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="18" height="18" x="3" y="4" rx="2" ry="2"/>
+                <line x1="16" x2="16" y1="2" y2="6"/>
+                <line x1="8" x2="8" y1="2" y2="6"/>
+                <line x1="3" x2="21" y1="10" y2="10"/>
+              </svg>
+            </div>
+            <div>
+              <h3 id="calendarTitle" class="text-sm font-bold text-white">Kalender Desember 2026</h3>
+              <p id="calendarSubtitle" class="text-[11px] text-slate-400">Mulai pencatatan: 7 Desember 2026</p>
+            </div>
+          </div>
+
+          <!-- Indikator Hari Ini -->
+          <span id="currentDayBadge" class="px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-500/30 text-[11px] font-mono font-bold text-sky-300">
+            7 DES 2026
+          </span>
+        </div>
+
+        <!-- Reminder Info Khusus Desember 2026 -->
+        <div id="decemberNoticeBox" class="p-3 rounded-2xl bg-slate-900/90 border border-slate-700/70 flex items-start gap-2.5">
+          <svg class="w-4 h-4 text-amber-400 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" x2="12" y1="8" y2="12"/>
+            <line x1="12" x2="12.01" y1="16" y2="16"/>
+          </svg>
+          <p class="text-[11px] leading-relaxed text-slate-300">
+            <strong class="text-white">Pengingat Sistem:</strong> Tanggal <span class="text-slate-400 font-mono">1–6 Des</span> ditandai <span class="text-slate-400 font-semibold">SKIP (Abu-abu)</span> karena pencatatan dimulai <span class="text-sky-400 font-semibold">7 Desember 2026</span>. Untuk target <strong class="text-emerald-400">1 Bulan Full (31 Hari)</strong>, gunakan mode <strong class="text-purple-400">Januari 2027</strong> di bawah.
+          </p>
+        </div>
+
+        <!-- Legenda Kalender -->
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-400 px-1">
+          <div class="flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-sm bg-slate-800 border border-slate-700"></span>
+            <span>Skip / Lewat</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-sm bg-sky-500/20 border border-sky-400"></span>
+            <span>Hari Ini</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-sm bg-emerald-500/30 border border-emerald-400"></span>
+            <span>Clean (Check-in)</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-sm bg-slate-900/60 border border-slate-800"></span>
+            <span>Mendatang</span>
+          </div>
+        </div>
+
+        <!-- Grid Nama Hari -->
+        <div class="grid grid-cols-7 gap-1.5 text-center text-[10px] font-mono font-bold text-slate-500 pt-1">
+          <div>MIN</div>
+          <div>SEN</div>
+          <div>SEL</div>
+          <div>RAB</div>
+          <div>KAM</div>
+          <div>JUM</div>
+          <div>SAB</div>
+        </div>
+
+        <!-- Grid Tanggal Kalender -->
+        <div id="calendarGrid" class="grid grid-cols-7 gap-1.5">
+          <!-- Diisi via JavaScript -->
+        </div>
+
+        <!-- Tombol Utama Check-In Hari Ini -->
+        <div class="pt-2 space-y-2.5">
+          <button id="mainCheckInBtn" onclick="handleDailyCheckIn()" class="w-full py-3.5 px-4 rounded-2xl font-bold text-sm tracking-wide flex items-center justify-center gap-2.5 transition-all duration-200 active:scale-[0.98] shadow-neon-blue bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+              <polyline points="22 4 12 14.01 9 11.01"/>
+            </svg>
+            <span id="mainCheckInText">CHECK-IN HARI INI (7 DESEMBER)</span>
+          </button>
+
+          <!-- Kontrol Mode Bulan Penuh Januari 2027 & Simulasi Hari -->
+          <div class="grid grid-cols-2 gap-2">
+            <button id="switchMonthBtn" onclick="toggleMonthMode()" class="py-2.5 px-3 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/35 text-purple-300 text-[11px] font-bold flex items-center justify-center gap-1.5 transition active:scale-95">
+              <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                <path d="M3 3v5h5"/>
+                <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+                <path d="M16 16h5v5"/>
+              </svg>
+              <span id="switchMonthLabel" class="truncate">Reset Full Jan 2027</span>
+            </button>
+
+            <button onclick="simulateNextDay()" class="py-2.5 px-3 rounded-xl bg-slate-800/80 hover:bg-slate-800 border border-slate-700 text-slate-300 text-[11px] font-bold flex items-center justify-center gap-1.5 transition active:scale-95">
+              <svg class="w-3.5 h-3.5 text-sky-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="5 4 15 12 5 20 5 4"/>
+                <line x1="19" x2="19" y1="5" y2="19"/>
+              </svg>
+              <span class="truncate">Simulasi +1 Hari</span>
+            </button>
+          </div>
+
+          <!-- Tombol Peringatan Khilaf / Reset Streak -->
+          <button onclick="openRelapseModal('judol')" class="w-full py-2 px-3 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/25 text-rose-400 text-[11px] font-semibold flex items-center justify-center gap-1.5 transition active:scale-98">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
+              <line x1="12" x2="12" y1="9" y2="13"/>
+              <line x1="12" x2="12.01" y1="17" y2="17"/>
+            </svg>
+            <span>Khilaf Deposit / Reset Ulang Streak</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 3. SISTEM TANTANGAN HARIAN & MINGGUAN -->
+      <section class="glass-card rounded-3xl p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+              </svg>
+            </div>
+            <div>
+              <h3 class="text-sm font-bold text-white">Tantangan Anti-Judol</h3>
+              <p class="text-[11px] text-slate-400">Selesaikan misi untuk perkuat mental</p>
+            </div>
+          </div>
+          <div class="px-2.5 py-1 rounded-lg bg-amber-500/10 border border-amber-500/30 text-[11px] font-mono font-bold text-amber-300">
+            <span id="disciplineScoreDisplay">0</span> PTS
+          </div>
+        </div>
+
+        <!-- List Tantangan -->
+        <div id="challengesList" class="space-y-2.5">
+          <!-- Dirender via JS -->
+        </div>
+      </section>
+
+      <!-- 4. PENCAPAIAN & MILESTONE (30 HARI TERAKHIR DLL) -->
+      <section class="glass-card rounded-3xl p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="8" r="6"/>
+                <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/>
+              </svg>
+            </div>
+            <div>
+              <h3 class="text-sm font-bold text-white">Pencapaian & Milestone</h3>
+              <p class="text-[11px] text-slate-400">Rekam jejak 30 hari terakhir & target bersih</p>
+            </div>
+          </div>
+          <span id="achievementCounter" class="text-xs font-mono font-bold text-emerald-400">0/6</span>
+        </div>
+
+        <!-- Ringkasan 30 Hari Terakhir -->
+        <div class="p-3 rounded-2xl bg-slate-950/75 border border-slate-800 flex items-center justify-between">
+          <div>
+            <span class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Statistik 30 Hari Terakhir</span>
+            <p class="text-xs font-semibold text-white mt-0.5">Total Hari Bersih Tercatat</p>
+          </div>
+          <div class="text-right">
+            <span id="last30DaysCount" class="text-lg font-mono font-black text-emerald-400">0</span>
+            <span class="text-xs text-slate-400 font-mono">/ 30 Hari</span>
+          </div>
+        </div>
+
+        <!-- Grid Kartu Pencapaian -->
+        <div id="achievementsGrid" class="grid grid-cols-1 gap-2.5">
+          <!-- Dirender via JS -->
+        </div>
+      </section>
+
+      <!-- 5. RIWAYAT PROGRES BULAN LALU ("APAKAH AKU BERHASIL?") -->
+      <section class="glass-card rounded-3xl p-5 space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-sky-400">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 3v5h5"/>
+                <path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/>
+                <path d="M12 7v5l4 2"/>
+              </svg>
+            </div>
+            <div>
+              <h3 class="text-sm font-bold text-white">Riwayat Progres Bulan Lalu</h3>
+              <p class="text-[11px] text-slate-400">Evaluasi bulan yang dilewati: Apakah Aku Berhasil?</p>
+            </div>
+          </div>
+          <span id="judolHistorySummaryBadge" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-[10px] font-mono font-bold text-sky-300">
+            0 MENANG
+          </span>
+        </div>
+
+        <!-- Daftar Evaluasi Bulan Lalu -->
+        <div id="judolPastMonthsList" class="space-y-3">
+          <!-- Dirender via JS -->
+        </div>
+      </section>
+    </main>
+
+    <!-- =====================================================================
+         HALAMAN 2: VIEW ANTI PMO (SELF-CONTROL & PURITY TRACKER)
+         ===================================================================== -->
+    <main id="viewPmo" class="space-y-5 hidden">
+      <!-- HERO CARD ANTI PMO -->
+      <section class="glass-card-highlight border-purple-500/30 rounded-3xl p-5 relative overflow-hidden">
+        <div class="absolute -top-12 -right-12 w-36 h-36 bg-purple-500/20 rounded-full blur-2xl pointer-events-none"></div>
+        <div class="absolute -bottom-12 -left-12 w-36 h-36 bg-amber-500/15 rounded-full blur-2xl pointer-events-none"></div>
+
+        <!-- Motivasi & Niat Berubah -->
+        <div class="p-3 rounded-2xl bg-purple-950/35 border border-purple-500/25 mb-4 flex items-start gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-purple-500/20 border border-purple-400/30 flex items-center justify-center text-purple-300 shrink-0 mt-0.5">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              <path d="M12 8v4"/>
+              <path d="M12 16h.01"/>
+            </svg>
+          </div>
+          <p class="text-[11px] leading-relaxed text-slate-200">
+            <strong class="text-purple-300">Niat Hijrah & Kendali Diri:</strong> Jauhkan diri dari pikiran kotor & nafsu sesaat. Fokus perbaiki diri, jernihkan pikiran, dan jadilah versi terbaikmu.
+          </p>
+        </div>
+
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <span id="pmoActivePeriodBadge" class="text-[11px] font-mono font-bold uppercase tracking-wider text-purple-400">DESEMBER 2026</span>
+            <h2 class="text-sm font-semibold text-slate-300 mt-0.5">Poin Persentase Kemurnian Pikiran</h2>
+          </div>
+          <div class="text-right">
+            <span id="pmoPercentageDisplay" class="text-3xl font-mono font-black text-white tracking-tight">0.0%</span>
+          </div>
+        </div>
+
+        <!-- Progress Bar Purity -->
+        <div class="w-full h-3.5 bg-slate-900/90 rounded-full p-0.5 border border-slate-700/60 overflow-hidden mb-2">
+          <div id="pmoProgressBarFill" class="h-full rounded-full bg-gradient-to-r from-purple-500 via-sky-400 to-amber-300 transition-all duration-500 ease-out relative progress-shimmer" style="width: 0%"></div>
+        </div>
+
+        <div class="flex items-center justify-between text-[11px] text-slate-400 font-medium mb-4">
+          <span id="pmoProgressFractionText">0 / 25 Hari Aktif Bersih</span>
+          <span id="pmoTargetRuleHint" class="text-purple-300 font-mono">7–31 Des (25 Hari)</span>
+        </div>
+
+        <!-- 2 Metrik Utama: Streak Bersih & Fokus Terjaga -->
+        <div class="grid grid-cols-2 gap-3 pt-3 border-t border-slate-800/80">
+          <!-- Streak Bersih PMO -->
+          <div class="bg-slate-950/60 border border-slate-800/90 rounded-2xl p-3 flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-400 shrink-0">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/>
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <p class="text-[11px] text-slate-400 font-medium truncate">Streak Bersih</p>
+              <p class="text-base font-mono font-extrabold text-white"><span id="pmoStreakCountDisplay">0</span> <span class="text-xs font-sans font-semibold text-purple-400">Hari</span></p>
+            </div>
+          </div>
+
+          <!-- Skor Kendali Diri -->
+          <div class="bg-slate-950/60 border border-slate-800/90 rounded-2xl p-3 flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2a10 10 0 1 0 10 10H12V2z"/>
+                <path d="M12 12 2.1 9.1"/>
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <p class="text-[11px] text-slate-400 font-medium truncate">Poin Hijrah</p>
+              <p class="text-base font-mono font-extrabold text-amber-300 truncate"><span id="pmoPurityScoreDisplay">0</span> <span class="text-[10px] font-sans text-slate-400">PTS</span></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TOMBOL DARURAT / TAHAN GODAAN (URGENT CALM MODE) -->
+      <section class="glass-card border-amber-500/35 rounded-3xl p-4 relative overflow-hidden">
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-11 h-11 rounded-2xl bg-amber-500/15 border border-amber-400/40 flex items-center justify-center text-amber-400 shrink-0">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/>
+                <path d="M12 6v6l4 2"/>
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-amber-400">PERISAI DARURAT</span>
+              <h3 class="text-sm font-extrabold text-white truncate">Tahan Godaan & Pikiran Kotor</h3>
+              <p class="text-[11px] text-slate-400 leading-snug">Klik saat nafsu muncul untuk tenangkan diri 4-4-6</p>
+            </div>
+          </div>
+          <button onclick="openUrgentCalmModal()" class="shrink-0 px-3.5 py-2.5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black text-xs tracking-wide shadow-lg transition active:scale-95">
+            TENANGKAN
+          </button>
+        </div>
+      </section>
+
+      <!-- KALENDER & CHECK-IN HARIAN ANTI PMO -->
+      <section class="glass-card rounded-3xl p-5 space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-400">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="18" height="18" x="3" y="4" rx="2" ry="2"/>
+                <line x1="16" x2="16" y1="2" y2="6"/>
+                <line x1="8" x2="8" y1="2" y2="6"/>
+                <line x1="3" x2="21" y1="10" y2="10"/>
+              </svg>
+            </div>
+            <div>
+              <h3 id="pmoCalendarTitle" class="text-sm font-bold text-white">Kalender Desember 2026</h3>
+              <p id="pmoCalendarSubtitle" class="text-[11px] text-slate-400">Mulai pencatatan: 7 Desember 2026</p>
+            </div>
+          </div>
+
+          <span id="pmoCurrentDayBadge" class="px-2.5 py-1 rounded-lg bg-purple-500/15 border border-purple-500/30 text-[11px] font-mono font-bold text-purple-300">
+            7 DES 2026
+          </span>
+        </div>
+
+        <!-- Reminder Info Desember 2026 -->
+        <div id="pmoDecemberNoticeBox" class="p-3 rounded-2xl bg-slate-900/90 border border-slate-700/70 flex items-start gap-2.5">
+          <svg class="w-4 h-4 text-purple-400 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" x2="12" y1="8" y2="12"/>
+            <line x1="12" x2="12.01" y1="16" y2="16"/>
+          </svg>
+          <p class="text-[11px] leading-relaxed text-slate-300">
+            <strong class="text-white">Pengingat Hijrah:</strong> Tanggal <span class="text-slate-400 font-mono">1–6 Des</span> ditandai <span class="text-slate-400 font-semibold">SKIP (Abu-abu)</span> karena komitmen dimulai <span class="text-purple-400 font-semibold">7 Desember 2026</span>. Untuk target <strong class="text-emerald-400">1 Bulan Penuh (31 Hari)</strong>, pilih <strong class="text-sky-400">Reset Full Jan 2027</strong>.
+          </p>
+        </div>
+
+        <!-- Legenda Kalender -->
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-400 px-1">
+          <div class="flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-sm bg-slate-800 border border-slate-700"></span>
+            <span>Skip</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-sm bg-purple-500/25 border border-purple-400"></span>
+            <span>Hari Ini</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-sm bg-emerald-500/30 border border-emerald-400"></span>
+            <span>Bersih</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-sm bg-slate-900/60 border border-slate-800"></span>
+            <span>Mendatang</span>
+          </div>
+        </div>
+
+        <!-- Grid Nama Hari -->
+        <div class="grid grid-cols-7 gap-1.5 text-center text-[10px] font-mono font-bold text-slate-500 pt-1">
+          <div>MIN</div>
+          <div>SEN</div>
+          <div>SEL</div>
+          <div>RAB</div>
+          <div>KAM</div>
+          <div>JUM</div>
+          <div>SAB</div>
+        </div>
+
+        <!-- Grid Tanggal Kalender PMO -->
+        <div id="pmoCalendarGrid" class="grid grid-cols-7 gap-1.5">
+          <!-- Diisi via JS -->
+        </div>
+
+        <!-- Tombol Utama Check-In Anti PMO -->
+        <div class="pt-2 space-y-2.5">
+          <button id="pmoMainCheckInBtn" onclick="handlePmoDailyCheckIn()" class="w-full py-3.5 px-4 rounded-2xl font-bold text-sm tracking-wide flex items-center justify-center gap-2.5 transition-all duration-200 active:scale-[0.98] shadow-neon-purple bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+              <polyline points="22 4 12 14.01 9 11.01"/>
+            </svg>
+            <span id="pmoMainCheckInText">CHECK-IN BERSIH HARI INI (7 DESEMBER)</span>
+          </button>
+
+          <!-- Kontrol Mode Bulan Penuh Januari 2027 & Simulasi Hari -->
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="togglePmoMonthMode()" class="py-2.5 px-3 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/35 text-sky-300 text-[11px] font-bold flex items-center justify-center gap-1.5 transition active:scale-95">
+              <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                <path d="M3 3v5h5"/>
+                <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+                <path d="M16 16h5v5"/>
+              </svg>
+              <span id="pmoSwitchMonthLabel" class="truncate">Reset Full Jan 2027</span>
+            </button>
+
+            <button onclick="simulatePmoNextDay()" class="py-2.5 px-3 rounded-xl bg-slate-800/80 hover:bg-slate-800 border border-slate-700 text-slate-300 text-[11px] font-bold flex items-center justify-center gap-1.5 transition active:scale-95">
+              <svg class="w-3.5 h-3.5 text-purple-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="5 4 15 12 5 20 5 4"/>
+                <line x1="19" x2="19" y1="5" y2="19"/>
+              </svg>
+              <span class="truncate">Simulasi +1 Hari</span>
+            </button>
+          </div>
+
+          <!-- Tombol Reset / Bangkit Kembali (Non-judgmental) -->
+          <button onclick="openRelapseModal('pmo')" class="w-full py-2 px-3 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/25 text-rose-300 text-[11px] font-semibold flex items-center justify-center gap-1.5 transition active:scale-98">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+              <path d="M3 3v5h5"/>
+            </svg>
+            <span>Tergelincir / Reset Ulang & Bangkit Lagi</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- TANTANGAN HARIAN & MINDSET ANTI-PMO -->
+      <section class="glass-card rounded-3xl p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-400">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                <path d="m9 12 2 2 4-4"/>
+              </svg>
+            </div>
+            <div>
+              <h3 class="text-sm font-bold text-white">Tantangan & Mindset Anti-PMO</h3>
+              <p class="text-[11px] text-slate-400">Bentengi pikiran & alihkan energi ke hal positif</p>
+            </div>
+          </div>
+          <div class="px-2.5 py-1 rounded-lg bg-purple-500/15 border border-purple-500/30 text-[11px] font-mono font-bold text-purple-300">
+            <span id="pmoChallengePtsBadge">0</span> PTS
+          </div>
+        </div>
+
+        <div id="pmoChallengesList" class="space-y-2.5">
+          <!-- Dirender via JS -->
+        </div>
+      </section>
+
+      <!-- PENCAPAIAN 30 HARI TERAKHIR (ANTI-PMO) -->
+      <section class="glass-card rounded-3xl p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="8" r="6"/>
+                <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/>
+              </svg>
+            </div>
+            <div>
+              <h3 class="text-sm font-bold text-white">Pencapaian 30 Hari Terakhir</h3>
+              <p class="text-[11px] text-slate-400">Lencana kemurnian pikiran & kendali diri</p>
+            </div>
+          </div>
+          <span id="pmoAchievementCounter" class="text-xs font-mono font-bold text-amber-400">0/6</span>
+        </div>
+
+        <!-- Ringkasan 30 Hari Terakhir PMO -->
+        <div class="p-3 rounded-2xl bg-slate-950/75 border border-slate-800 flex items-center justify-between">
+          <div>
+            <span class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Statistik 30 Hari Terakhir</span>
+            <p class="text-xs font-semibold text-white mt-0.5">Total Hari Pikiran Bersih</p>
+          </div>
+          <div class="text-right">
+            <span id="pmoLast30DaysCount" class="text-lg font-mono font-black text-purple-400">0</span>
+            <span class="text-xs text-slate-400 font-mono">/ 30 Hari</span>
+          </div>
+        </div>
+
+        <!-- Grid 6 Lencana Pencapaian Anti-PMO -->
+        <div id="pmoAchievementsGrid" class="grid grid-cols-1 gap-2.5">
+          <!-- Dirender via JS -->
+        </div>
+      </section>
+
+      <!-- RIWAYAT PROGRES BULAN LALU ANTI-PMO ("APAKAH AKU BERHASIL?") -->
+      <section class="glass-card rounded-3xl p-5 space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-400">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 3v5h5"/>
+                <path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/>
+                <path d="M12 7v5l4 2"/>
+              </svg>
+            </div>
+            <div>
+              <h3 class="text-sm font-bold text-white">Riwayat Progres Bulan Lalu</h3>
+              <p class="text-[11px] text-slate-400">Evaluasi bulan yang dilewati: Apakah Aku Berhasil?</p>
+            </div>
+          </div>
+          <span id="pmoHistorySummaryBadge" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-[10px] font-mono font-bold text-purple-300">
+            0 MENANG
+          </span>
+        </div>
+
+        <!-- Daftar Evaluasi Bulan Lalu PMO -->
+        <div id="pmoPastMonthsList" class="space-y-3">
+          <!-- Dirender via JS -->
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer Komitmen -->
+    <footer class="text-center pt-2 pb-6 space-y-1.5">
+      <p id="footerQuoteText" class="text-[11px] text-slate-500 font-medium">Bandar selalu menang jika kamu bermain. Kamu menang saat berhenti.</p>
+      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-900/90 border border-slate-800">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+        <span id="autoSaveStatusText" class="text-[10px] font-mono text-slate-400">AUTO-SAVE AKTIF (DATA AMAN SAAT REFRESH)</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- =====================================================================
+       SLIDE-OVER NAVIGATION DRAWER (MENU GARIS 3)
+       ===================================================================== -->
+  <div id="navDrawerBackdrop" onclick="closeNavDrawer()" class="drawer-backdrop fixed inset-0 z-50 bg-black/75 backdrop-blur-sm opacity-0 invisible">
+    <aside id="navDrawerPanel" onclick="event.stopPropagation()" class="drawer-panel fixed top-0 right-0 bottom-0 w-[84%] max-w-[330px] bg-[#070B19] border-l border-slate-800/90 p-5 flex flex-col justify-between transform translate-x-full shadow-2xl overflow-y-auto">
+      <div class="space-y-5">
+        <!-- Drawer Header -->
+        <div class="flex items-center justify-between pb-4 border-b border-slate-800/80">
+          <div>
+            <span class="text-[10px] font-mono font-bold tracking-widest text-sky-400 uppercase">PUSAT KENDALI DIRI</span>
+            <h2 class="text-base font-black text-white mt-0.5">Menu & Profil Pejuang</h2>
+          </div>
+          <button onclick="closeNavDrawer()" aria-label="Tutup Menu" class="p-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-400 hover:text-white transition">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Input Nama Opsional Langsung di Drawer -->
+        <div class="p-3.5 rounded-2xl bg-slate-900/85 border border-slate-800 space-y-2">
+          <div class="flex items-center justify-between">
+            <label for="drawerNameInput" class="text-[10px] font-mono font-bold uppercase tracking-wider text-sky-400">ISI NAMA (OPSIONAL)</label>
+            <span class="text-[10px] text-slate-500">Auto-save</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="drawerNameInput" type="text" maxlength="28" oninput="handleInlineNameChange(this.value)" placeholder="Contoh: Rendi / Pejuang..." class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-sky-400 focus:outline-none text-xs font-semibold text-white placeholder-slate-500" />
+            <button type="button" onclick="clearUserName()" title="Hapus Nama" class="p-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-400 hover:text-rose-400 transition shrink-0">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Menu Items -->
+        <nav class="space-y-3">
+          <span class="block text-[10px] font-mono font-bold uppercase tracking-wider text-slate-500 px-1">PILIH MODE PEMULIHAN</span>
+          <!-- Mode 1: STOP JUDOL -->
+          <button id="navBtnJudol" onclick="switchAppMode('judol')" class="w-full text-left p-3.5 rounded-2xl border transition-all flex items-start gap-3">
+            <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/35 flex items-center justify-center text-emerald-400 shrink-0 mt-0.5">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                <path d="m9 12 2 2 4-4"/>
+              </svg>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-sm font-extrabold text-white">STOP JUDOL</span>
+                <span id="navBadgeJudol" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">AKTIF</span>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-1 leading-snug">Tracker bebas deposit judi online, kalkulator uang aman & streak harian.</p>
+            </div>
+          </button>
+
+          <!-- Mode 2: ANTI PMO -->
+          <button id="navBtnPmo" onclick="switchAppMode('pmo')" class="w-full text-left p-3.5 rounded-2xl border transition-all flex items-start gap-3">
+            <div class="w-10 h-10 rounded-xl bg-purple-500/15 border border-purple-500/35 flex items-center justify-center text-purple-400 shrink-0 mt-0.5">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/>
+              </svg>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-sm font-extrabold text-white">ANTI PMO</span>
+                <span id="navBadgePmo" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 hidden">AKTIF</span>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-1 leading-snug">Jauhkan diri dari pikiran kotor & nafsu, perisai pernapasan 4-4-6 & hijrah diri.</p>
+            </div>
+          </button>
+        </nav>
+
+        <!-- Ringkasan Cepat 2 Mode -->
+        <div class="p-3.5 rounded-2xl bg-slate-900/70 border border-slate-800 space-y-2.5">
+          <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400">RINGKASAN KOMITMENMU</span>
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-slate-300">Streak Stop Judol:</span>
+            <span id="drawerJudolStreak" class="font-mono font-bold text-emerald-400">0 Hari</span>
+          </div>
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-slate-300">Streak Anti PMO:</span>
+            <span id="drawerPmoStreak" class="font-mono font-bold text-purple-400">0 Hari</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer Drawer -->
+      <div class="pt-4 mt-4 border-t border-slate-800/80 text-center space-y-1">
+        <p class="text-[11px] text-slate-300 font-semibold">Kamu lebih kuat dari godaan sesaat.</p>
+        <p class="text-[10px] text-slate-500">Mulai perubahan hari ini, satu hari demi satu hari.</p>
+      </div>
+    </aside>
+  </div>
+
+  <!-- =====================================================================
+       MODAL DARURAT: URGENT CALM MODE (PERNAPASAN 4-4-6 & AKSI CEPAT)
+       ===================================================================== -->
+  <div id="urgentCalmModal" class="modal-backdrop fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4 opacity-0 invisible">
+    <div class="modal-content glass-card-highlight border-amber-500/40 rounded-3xl p-5 max-w-[420px] w-full space-y-4 transform scale-95 relative overflow-hidden">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-[10px] font-mono font-bold uppercase tracking-widest text-amber-400">URGENT CALM SHIELD</span>
+          <h3 class="text-base font-black text-white">Tahan Godaan & Jernihkan Pikiran</h3>
+        </div>
+        <button onclick="closeUrgentCalmModal()" class="p-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-400 hover:text-white">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Pengingat Grounding -->
+      <div class="p-3 rounded-2xl bg-slate-950/80 border border-purple-500/30 text-center">
+        <p id="groundingQuoteDisplay" class="text-xs font-semibold text-purple-200 leading-relaxed">
+          "Alihkan pandangan sekarang, tarik napas dalam, dan ingat niatmu untuk berubah menjadi pribadi yang bersih."
+        </p>
+      </div>
+
+      <!-- Visualizer Pernapasan 4-4-6 -->
+      <div class="py-4 flex flex-col items-center justify-center relative">
+        <div id="breathingCircle" class="breath-ring w-32 h-32 rounded-full bg-gradient-to-br from-purple-500/25 via-sky-500/20 to-amber-500/20 border-2 border-amber-400/70 flex flex-col items-center justify-center text-center p-3 shadow-[0_0_30px_rgba(245,158,11,0.2)]">
+          <span id="breathPhaseLabel" class="text-xs font-black uppercase tracking-wider text-white">SIAP</span>
+          <span id="breathTimerLabel" class="text-xl font-mono font-black text-amber-300 mt-0.5">4-4-6</span>
+        </div>
+        <button id="toggleBreathBtn" onclick="toggleBreathingExercise()" class="mt-4 px-4 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-300 text-xs font-bold transition">
+          Mulai Panduan Napas Tenang
+        </button>
+      </div>
+
+      <!-- Aksi Pengalih Pikiran Instan -->
+      <div class="space-y-2">
+        <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400">PILIH AKSI PENGALIH INSTAN SEKARANG:</span>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="triggerQuickDistraction('Cuci muka dengan air dingin sekarang!')" class="p-2.5 rounded-xl bg-slate-900/90 hover:bg-sky-950/50 border border-slate-800 hover:border-sky-500/40 text-left flex items-center gap-2 transition">
+            <svg class="w-4 h-4 text-sky-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+            <span class="text-[11px] font-semibold text-slate-200">Cuci Muka Dingin</span>
+          </button>
+
+          <button onclick="triggerQuickDistraction('Letakkan HP, keluar kamar atau cari udara segar!')" class="p-2.5 rounded-xl bg-slate-900/90 hover:bg-emerald-950/50 border border-slate-800 hover:border-emerald-500/40 text-left flex items-center gap-2 transition">
+            <svg class="w-4 h-4 text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 4h3a2 2 0 0 1 2 2v14"/><path d="M2 20h3"/><path d="M13 20h9"/><path d="M10 12v.01"/><path d="M13 4.562v16.157a1 1 0 0 1-1.242.97L5 20V5.562a2 2 0 0 1 1.515-1.94l4-1A2 2 0 0 1 13 4.561Z"/></svg>
+            <span class="text-[11px] font-semibold text-slate-200">Keluar Kamar</span>
+          </button>
+
+          <button onclick="triggerQuickDistraction('Lakukan 15x push-up untuk membakar energi berlebih!')" class="p-2.5 rounded-xl bg-slate-900/90 hover:bg-amber-950/50 border border-slate-800 hover:border-amber-500/40 text-left flex items-center gap-2 transition">
+            <svg class="w-4 h-4 text-amber-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <span class="text-[11px] font-semibold text-slate-200">Push-Up 15x</span>
+          </button>
+
+          <button onclick="triggerQuickDistraction('Istighfar & berdoa memohon kekuatan hati kepada Tuhan.')" class="p-2.5 rounded-xl bg-slate-900/90 hover:bg-purple-950/50 border border-slate-800 hover:border-purple-500/40 text-left flex items-center gap-2 transition">
+            <svg class="w-4 h-4 text-purple-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span class="text-[11px] font-semibold text-slate-200">Dzikir & Doa</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toastContainer" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-sm pointer-events-none space-y-2"></div>
+
+  <!-- MODAL 1: VICTORY CELEBRATION (MENANG 100%) -->
+  <div id="victoryModal" class="modal-backdrop fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 opacity-0 invisible">
+    <div class="modal-content glass-card-highlight border-emerald-500/50 rounded-3xl p-6 max-w-sm w-full text-center space-y-4 transform scale-95 relative overflow-hidden">
+      <div class="absolute inset-0 bg-gradient-to-b from-emerald-500/15 via-transparent to-sky-500/10 pointer-events-none"></div>
+      
+      <div class="w-16 h-16 mx-auto rounded-2xl bg-emerald-500/20 border border-emerald-400/50 shadow-neon-emerald flex items-center justify-center text-emerald-400">
+        <svg class="w-9 h-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/>
+          <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/>
+          <path d="M4 22h16"/>
+          <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/>
+          <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/>
+          <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
+        </svg>
+      </div>
+
+      <div class="space-y-1.5 relative">
+        <span class="inline-block px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-[10px] font-mono font-bold text-emerald-300 tracking-widest uppercase">
+          TARGET 100% TERCAPAI
+        </span>
+        <h2 id="victoryModalTitle" class="text-xl font-black text-white tracking-tight">VICTORY: BEBAS JUDOL!</h2>
+        <p id="victoryModalDesc" class="text-xs text-slate-300 leading-relaxed">
+          Luar biasa! Kamu membuktikan kendali penuh atas dirimu sendiri tanpa menyentuh deposit judi online.
+        </p>
+      </div>
+
+      <div id="victorySummaryBox" class="p-3.5 rounded-2xl bg-slate-950/80 border border-emerald-500/30 space-y-1">
+        <p id="victorySummaryLabel" class="text-[11px] text-slate-400">Total Uang Berhasil Diamankan</p>
+        <p id="victorySavedAmount" class="text-xl font-mono font-black text-emerald-400">Rp 0</p>
+      </div>
+
+      <div class="space-y-2 pt-1">
+        <button onclick="closeVictoryModal()" class="w-full py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm transition active:scale-95">
+          PERTAHANKAN KEMENANGAN INI
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: PENGATURAN ESTIMASI DEPOSIT HARIAN -->
+  <div id="settingsModal" class="modal-backdrop fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 opacity-0 invisible">
+    <div class="modal-content glass-card border-sky-500/30 rounded-3xl p-5 max-w-sm w-full space-y-4 transform scale-95">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">Estimasi Deposit Harian</h3>
+        <button onclick="closeSettingsModal()" class="p-1.5 rounded-xl bg-slate-800 text-slate-400 hover:text-white">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" x2="6" y1="6" y2="18"/>
+            <line x1="6" x2="18" y1="6" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <p class="text-xs text-slate-400 leading-relaxed">
+        Masukkan rata-rata nominal uang yang biasanya habis untuk deposit dalam sehari agar terlihat nyata berapa rupiah yang berhasil diselamatkan.
+      </p>
+
+      <div class="space-y-2">
+        <label for="dailyDepositInput" class="block text-xs font-semibold text-slate-300">Nominal Rata-rata (Rupiah)</label>
+        <div class="relative">
+          <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-mono font-bold text-slate-400">Rp</span>
+          <input id="dailyDepositInput" type="number" min="10000" step="10000" class="w-full pl-11 pr-4 py-3 rounded-2xl bg-slate-950 border border-slate-700 focus:border-sky-400 focus:outline-none text-white font-mono font-bold text-sm" placeholder="100000" />
+        </div>
+        <!-- Preset Cepat -->
+        <div class="grid grid-cols-3 gap-2 pt-1">
+          <button type="button" onclick="setDepositPreset(50000)" class="py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] font-mono text-slate-300">Rp 50rb</button>
+          <button type="button" onclick="setDepositPreset(100000)" class="py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] font-mono text-slate-300">Rp 100rb</button>
+          <button type="button" onclick="setDepositPreset(250000)" class="py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] font-mono text-slate-300">Rp 250rb</button>
+        </div>
+      </div>
+
+      <button onclick="saveSettings()" class="w-full py-3 rounded-2xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm transition active:scale-95">
+        Simpan Pengaturan
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL 3: KONFIRMASI KHILAF / RESET STREAK (MENDUKUNG JUDOL & PMO) -->
+  <div id="relapseModal" class="modal-backdrop fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 opacity-0 invisible">
+    <div class="modal-content glass-card border-rose-500/40 rounded-3xl p-5 max-w-sm w-full space-y-4 transform scale-95">
+      <div class="w-12 h-12 rounded-2xl bg-rose-500/15 border border-rose-500/35 flex items-center justify-center text-rose-400">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
+          <line x1="12" x2="12" y1="9" y2="13"/>
+          <line x1="12" x2="12.01" y1="17" y2="17"/>
+        </svg>
+      </div>
+
+      <div class="space-y-1.5">
+        <h3 id="relapseModalTitle" class="text-base font-extrabold text-white">Konfirmasi Reset Streak</h3>
+        <p id="relapseModalDesc" class="text-xs text-slate-300 leading-relaxed">
+          Apakah kamu benar-benar tergelincir melakukan deposit judi online? Mengaku jujur adalah langkah awal bangkit lagi, namun seluruh progres bulan ini akan diulang dari <span class="text-rose-400 font-bold">0%</span>.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button onclick="closeRelapseModal()" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition">
+          Batal, Saya Kuat
+        </button>
+        <button onclick="confirmRelapseReset()" class="py-2.5 px-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold shadow-neon-danger transition">
+          Ya, Bangkit & Reset
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: ISI NAMA PANGGILAN (OPSIONAL) -->
+  <div id="nameModal" class="modal-backdrop fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 opacity-0 invisible">
+    <div class="modal-content glass-card border-sky-500/35 rounded-3xl p-5 max-w-sm w-full space-y-4 transform scale-95">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-sky-400">PROFIL PERSONAL</span>
+          <h3 class="text-base font-bold text-white">Isi Nama Panggilan (Opsional)</h3>
+        </div>
+        <button onclick="closeNameModal()" class="p-1.5 rounded-xl bg-slate-800 text-slate-400 hover:text-white">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" x2="6" y1="6" y2="18"/>
+            <line x1="6" x2="18" y1="6" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <p class="text-xs text-slate-400 leading-relaxed">
+        Tulis namamu agar aplikasi menyapamu secara personal. Boleh dikosongkan jika ingin tetap menggunakan nama default <strong class="text-slate-200">Pejuang Kebebasan</strong>.
+      </p>
+
+      <div class="space-y-2">
+        <label for="userNameModalInput" class="block text-xs font-semibold text-slate-300">Nama Panggilan</label>
+        <input id="userNameModalInput" type="text" maxlength="28" class="w-full px-4 py-3 rounded-2xl bg-slate-950 border border-slate-700 focus:border-sky-400 focus:outline-none text-white font-semibold text-sm" placeholder="Kosongkan atau isi namamu..." />
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <button type="button" onclick="resetNameFromModal()" class="py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs transition">
+          Kosongkan (Default)
+        </button>
+        <button type="button" onclick="saveNameFromModal()" class="py-3 rounded-2xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs transition active:scale-95">
+          Simpan Nama
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * KONFIGURASI & STATE APLIKASI STOP JUDOL + ANTI PMO
+     * Anchor Tanggal Awal: 7 Desember 2026
+     */
+    const STORAGE_KEY = 'stop_judol_tracker_v2';
+    const PMO_STORAGE_KEY = 'anti_pmo_tracker_v2';
+    const UI_PREF_STORAGE_KEY = 'self_control_ui_pref_v2';
+
+    const MONTH_CONFIGS = {
+      '2026-11': {
+        id: '2026-11',
+        name: 'November 2026',
+        shortMonth: 'NOV',
+        year: 2026,
+        monthIndex: 10,
+        totalDays: 30,
+        startActiveDay: 31, // Sebelum peluncuran 7 Des 2026 -> otomatis dilewati (SKIP)
+        firstDayOfWeek: 0,
+        isPreLaunch: true
+      },
+      '2026-12': {
+        id: '2026-12',
+        name: 'Desember 2026',
+        shortMonth: 'DES',
+        year: 2026,
+        monthIndex: 11,
+        totalDays: 31,
+        startActiveDay: 7, // Tanggal 1-6 SKIP (Abu-abu), mulai aktif 7 Desember 2026
+        firstDayOfWeek: 2,
+      },
+      '2027-01': {
+        id: '2027-01',
+        name: 'Januari 2027',
+        shortMonth: 'JAN',
+        year: 2027,
+        monthIndex: 0,
+        totalDays: 31,
+        startActiveDay: 1, // Full 1 Bulan (Tanggal 1 - 31 aktif semua)
+        firstDayOfWeek: 5,
+      }
+    };
+
+    const MONTH_ORDER = ['2026-11', '2026-12', '2027-01'];
+
+    const CHALLENGES_DATA = [
+      {
+        id: 'ch_block',
+        title: 'Blokir & Hapus Semua Situs/Grup Slot',
+        desc: 'Keluar dari grup Telegram/WA prediksi pola dan hapus bookmark situs.',
+        points: 150,
+        tag: 'WAJIB'
+      },
+      {
+        id: 'ch_save',
+        title: 'Alihkan Uang Rp50.000 ke Tabungan Pribadi',
+        desc: 'Amankan uang dingin ke rekening terpisah atau belikan kebutuhan nyata.',
+        points: 120,
+        tag: 'FINANSIAL'
+      },
+      {
+        id: 'ch_trigger',
+        title: 'Tolak Ajakan & Hindari Konten Pemicu Depo',
+        desc: 'Skip iklan judol, live streaming pamer maxwin, dan ajakan teman mabar slot.',
+        points: 100,
+        tag: 'MENTAL'
+      },
+      {
+        id: 'ch_7days',
+        title: '7 Hari Tanpa Buka Aplikasi/Link Judol',
+        desc: 'Putus total rasa penasaran mengecek RTP atau bonus rollingan.',
+        points: 200,
+        tag: 'MINGGUAN'
+      },
+      {
+        id: 'ch_night',
+        title: 'Tetap Sibuk & Produktif di Jam Rawan Malam',
+        desc: 'Ganti kebiasaan begadang depo dengan olahraga, istirahat, atau hobi positif.',
+        points: 100,
+        tag: 'HARIAN'
+      }
+    ];
+
+    const ACHIEVEMENTS_DATA = [
+      {
+        id: 'ach_first_step',
+        title: 'Langkah Pertama',
+        desc: 'Check-in perdana dimulai sejak 7 Desember 2026',
+        targetDays: 1,
+        iconType: 'spark'
+      },
+      {
+        id: 'ach_3_days',
+        title: '3 Hari Tahan Godaan',
+        desc: 'Lolos fase sakau depo awal tanpa tergiur',
+        targetDays: 3,
+        iconType: 'shield'
+      },
+      {
+        id: 'ach_7_days',
+        title: '7 Hari Tanpa Depo',
+        desc: '1 Minggu penuh menjaga akal sehat & saldo',
+        targetDays: 7,
+        iconType: 'flame'
+      },
+      {
+        id: 'ach_14_days',
+        title: '14 Hari Mental Baja',
+        desc: '2 Minggu bersih dari lingkaran setan judol',
+        targetDays: 14,
+        iconType: 'award'
+      },
+      {
+        id: 'ach_30_days',
+        title: '30 Hari Terakhir: CLEAN MASTER',
+        desc: '1 Bulan Penuh Menang — Target Utama Kebebasan',
+        targetDays: 30,
+        iconType: 'crown'
+      },
+      {
+        id: 'ach_money_saver',
+        title: 'Penyelamat Saldo',
+        desc: 'Berhasil mengamankan minimal Rp 500.000 dari judol',
+        targetMoney: 500000,
+        iconType: 'wallet'
+      }
+    ];
+
+    // DATA TANTANGAN & PENCAPAIAN KHUSUS ANTI-PMO
+    const PMO_CHALLENGES_DATA = [
+      {
+        id: 'pmo_unfollow',
+        title: 'Blokir & Unfollow Akun Pemicu Nafsu',
+        desc: 'Bersihkan beranda medsos, histori pencarian, dan blokir situs dewasa.',
+        points: 150,
+        tag: 'WAJIB'
+      },
+      {
+        id: 'pmo_nophone_bed',
+        title: 'Jangan Bawa HP ke Kamar Mandi / Kasur Saat Ngantuk',
+        desc: 'Putus kebiasaan membuka HP sendirian di tempat sepi dan larut malam.',
+        points: 140,
+        tag: 'DISIPLIN'
+      },
+      {
+        id: 'pmo_redirect',
+        title: 'Alihkan Pikiran dengan Olahraga / Aktivitas Produktif',
+        desc: 'Salurkan energi ke olahraga, belajar skill baru, atau berkumpul dengan keluarga.',
+        points: 120,
+        tag: 'ENERGI'
+      },
+      {
+        id: 'pmo_guard_gaze',
+        title: 'Jaga Pandangan & Istighfar/Doa Saat Terlintas Pikiran Kotor',
+        desc: 'Segera alihkan fokus mata dan tenangkan hati begitu godaan muncul.',
+        points: 130,
+        tag: 'SPIRITUAL'
+      },
+      {
+        id: 'pmo_early_sleep',
+        title: 'Tidur Lebih Awal Sebelum Larut Malam',
+        desc: 'Hindari begadang tanpa tujuan yang memicu kesepian dan pikiran liar.',
+        points: 100,
+        tag: 'KEBIASAAN'
+      }
+    ];
+
+    const PMO_ACHIEVEMENTS_DATA = [
+      {
+        id: 'pmo_ach_1',
+        title: 'Hari Pertama Bersih',
+        desc: 'Memulai niat perubahan sejak 7 Desember 2026',
+        targetDays: 1,
+        iconType: 'spark'
+      },
+      {
+        id: 'pmo_ach_3',
+        title: '3 Hari Kendali Diri',
+        desc: 'Berhasil menahan dorongan nafsu di fase awal hijrah',
+        targetDays: 3,
+        iconType: 'shield'
+      },
+      {
+        id: 'pmo_ach_7',
+        title: '7 Hari Pikiran Jernih',
+        desc: '1 Minggu penuh menjaga kebersihan mata dan pikiran',
+        targetDays: 7,
+        iconType: 'flame'
+      },
+      {
+        id: 'pmo_ach_14',
+        title: '14 Hari Mental Kuat',
+        desc: '2 Minggu konsisten mengendalikan hawa nafsu',
+        targetDays: 14,
+        iconType: 'award'
+      },
+      {
+        id: 'pmo_ach_30',
+        title: '30 Hari Terakhir: PURE MIND MASTER',
+        desc: '1 Bulan penuh bersih dari PMO — Kemenangan sejati atas diri sendiri',
+        targetDays: 30,
+        iconType: 'crown'
+      },
+      {
+        id: 'pmo_ach_warrior',
+        title: 'Pejuang Perubahan Sejati',
+        desc: 'Menyelesaikan seluruh 5 tantangan mindset Anti-PMO',
+        targetAllChallenges: true,
+        iconType: 'heartShield'
+      }
+    ];
+
+    // Mode Navigasi & Nama Pengguna Opsional
+    let currentAppView = 'judol';
+    let relapseTargetMode = 'judol';
+    let userOptionalName = '';
+
+    // Default State STOP JUDOL
+    let appState = {
+      activeMonthId: '2026-12',
+      currentSimulatedDay: {
+        '2026-11': 30,
+        '2026-12': 7,
+        '2027-01': 1
+      },
+      checkedDays: {
+        '2026-11': [],
+        '2026-12': [],
+        '2027-01': []
+      },
+      completedChallenges: [],
+      dailyDepositEstimate: 100000,
+      victoryShownForMonth: {},
+      archivedMonths: []
+    };
+
+    // Default State ANTI PMO (Tersimpan terpisah di LocalStorage)
+    let pmoState = {
+      activeMonthId: '2026-12',
+      currentSimulatedDay: {
+        '2026-11': 30,
+        '2026-12': 7,
+        '2027-01': 1
+      },
+      checkedDays: {
+        '2026-11': [],
+        '2026-12': [],
+        '2027-01': []
+      },
+      completedChallenges: [],
+      victoryShownForMonth: {},
+      archivedMonths: []
+    };
+
+    // Helper Nama Tampilan
+    function getDisplayUserName() {
+      const trimmed = (userOptionalName || '').trim();
+      return trimmed.length > 0 ? trimmed : 'Pejuang Kebebasan';
+    }
+
+    function updateUserNameUI() {
+      const displayName = getDisplayUserName();
+      const greetingEl = document.getElementById('headerUserGreeting');
+      if (greetingEl) {
+        greetingEl.textContent = `Halo, ${displayName}!`;
+      }
+      const drawerInput = document.getElementById('drawerNameInput');
+      if (drawerInput && drawerInput.value !== userOptionalName) {
+        drawerInput.value = userOptionalName;
+      }
+    }
+
+    function handleInlineNameChange(val) {
+      userOptionalName = val;
+      saveState();
+      updateUserNameUI();
+      renderJudolPastHistory();
+      renderPmoPastHistory();
+    }
+
+    function clearUserName() {
+      userOptionalName = '';
+      const drawerInput = document.getElementById('drawerNameInput');
+      if (drawerInput) drawerInput.value = '';
+      saveState();
+      updateUserNameUI();
+      renderJudolPastHistory();
+      renderPmoPastHistory();
+      showToast('Nama dikembalikan ke default (Pejuang Kebebasan)', 'info');
+    }
+
+    function openNameModal() {
+      const modalInput = document.getElementById('userNameModalInput');
+      if (modalInput) modalInput.value = userOptionalName;
+      const modal = document.getElementById('nameModal');
+      modal.classList.remove('opacity-0', 'invisible');
+      modal.querySelector('.modal-content').classList.remove('scale-95');
+    }
+
+    function closeNameModal() {
+      const modal = document.getElementById('nameModal');
+      modal.classList.add('opacity-0', 'invisible');
+      modal.querySelector('.modal-content').classList.add('scale-95');
+    }
+
+    function saveNameFromModal() {
+      const modalInput = document.getElementById('userNameModalInput');
+      userOptionalName = modalInput ? modalInput.value.trim() : '';
+      saveState();
+      updateUserNameUI();
+      renderJudolPastHistory();
+      renderPmoPastHistory();
+      closeNameModal();
+      showToast(`Profil diperbarui: Halo, ${getDisplayUserName()}!`, 'success');
+    }
+
+    function resetNameFromModal() {
+      userOptionalName = '';
+      const modalInput = document.getElementById('userNameModalInput');
+      if (modalInput) modalInput.value = '';
+      saveState();
+      updateUserNameUI();
+      renderJudolPastHistory();
+      renderPmoPastHistory();
+      closeNameModal();
+      showToast('Nama dikosongkan (menggunakan nama default).', 'info');
+    }
+
+    // Load dari LocalStorage saat aplikasi dimulai
+    function loadState() {
+      try {
+        const savedPref = localStorage.getItem(UI_PREF_STORAGE_KEY);
+        if (savedPref) {
+          const parsedPref = JSON.parse(savedPref);
+          if (parsedPref.currentAppView === 'judol' || parsedPref.currentAppView === 'pmo') {
+            currentAppView = parsedPref.currentAppView;
+          }
+          if (typeof parsedPref.userOptionalName === 'string') {
+            userOptionalName = parsedPref.userOptionalName;
+          }
+        }
+
+        const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('stop_judol_tracker_v1');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          appState = {
+            ...appState,
+            ...parsed,
+            currentSimulatedDay: {
+              ...appState.currentSimulatedDay,
+              ...(parsed.currentSimulatedDay || {})
+            },
+            checkedDays: {
+              ...appState.checkedDays,
+              ...(parsed.checkedDays || {})
+            },
+            completedChallenges: Array.isArray(parsed.completedChallenges) ? parsed.completedChallenges : [],
+            victoryShownForMonth: parsed.victoryShownForMonth || {},
+            archivedMonths: Array.isArray(parsed.archivedMonths) ? parsed.archivedMonths : []
+          };
+        }
+
+        const savedPmo = localStorage.getItem(PMO_STORAGE_KEY) || localStorage.getItem('anti_pmo_tracker_v1');
+        if (savedPmo) {
+          const parsedPmo = JSON.parse(savedPmo);
+          pmoState = {
+            ...pmoState,
+            ...parsedPmo,
+            currentSimulatedDay: {
+              ...pmoState.currentSimulatedDay,
+              ...(parsedPmo.currentSimulatedDay || {})
+            },
+            checkedDays: {
+              ...pmoState.checkedDays,
+              ...(parsedPmo.checkedDays || {})
+            },
+            completedChallenges: Array.isArray(parsedPmo.completedChallenges) ? parsedPmo.completedChallenges : [],
+            victoryShownForMonth: parsedPmo.victoryShownForMonth || {},
+            archivedMonths: Array.isArray(parsedPmo.archivedMonths) ? parsedPmo.archivedMonths : []
+          };
+        }
+      } catch (e) {
+        console.error('Gagal memuat data:', e);
+      }
+    }
+
+    // Simpan ke LocalStorage secara instan dan perbarui indikator waktu simpan
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        localStorage.setItem(PMO_STORAGE_KEY, JSON.stringify(pmoState));
+        localStorage.setItem(UI_PREF_STORAGE_KEY, JSON.stringify({
+          currentAppView,
+          userOptionalName,
+          lastSavedAt: Date.now()
+        }));
+
+        const statusEl = document.getElementById('autoSaveStatusText');
+        if (statusEl) {
+          const now = new Date();
+          const hh = String(now.getHours()).padStart(2, '0');
+          const mm = String(now.getMinutes()).padStart(2, '0');
+          const ss = String(now.getSeconds()).padStart(2, '0');
+          statusEl.textContent = `TERSIMPAN OTOMATIS (${hh}:${mm}:${ss}) — AMAN SAAT REFRESH`;
+        }
+      } catch (e) {
+        console.error('Gagal menyimpan data:', e);
+      }
+    }
+
+    window.addEventListener('beforeunload', () => {
+      saveState();
+    });
+
+    // =====================================================================
+    // NAVIGASI DRAWER (GARIS 3) & SWITCH MODE
+    // =====================================================================
+    function openNavDrawer() {
+      const judolM = calculateMetrics();
+      const pmoM = calculatePmoMetrics();
+      document.getElementById('drawerJudolStreak').textContent = `${judolM.currentStreak} Hari`;
+      document.getElementById('drawerPmoStreak').textContent = `${pmoM.currentStreak} Hari`;
+      updateUserNameUI();
+
+      const backdrop = document.getElementById('navDrawerBackdrop');
+      const panel = document.getElementById('navDrawerPanel');
+      backdrop.classList.remove('opacity-0', 'invisible');
+      panel.classList.remove('translate-x-full');
+    }
+
+    function closeNavDrawer() {
+      const backdrop = document.getElementById('navDrawerBackdrop');
+      const panel = document.getElementById('navDrawerPanel');
+      backdrop.classList.add('opacity-0', 'invisible');
+      panel.classList.add('translate-x-full');
+    }
+
+    function switchAppMode(mode) {
+      currentAppView = mode;
+      const viewJudol = document.getElementById('viewJudol');
+      const viewPmo = document.getElementById('viewPmo');
+      const headerDepoBtn = document.getElementById('headerDepoBtn');
+
+      const headerBadgePill = document.getElementById('headerBadgePill');
+      const headerBadgeDot = document.getElementById('headerBadgeDot');
+      const headerBadgeText = document.getElementById('headerBadgeText');
+      const headerMainTitle = document.getElementById('headerMainTitle');
+      const headerSubtitle = document.getElementById('headerSubtitle');
+      const footerQuoteText = document.getElementById('footerQuoteText');
+
+      const navBtnJudol = document.getElementById('navBtnJudol');
+      const navBtnPmo = document.getElementById('navBtnPmo');
+      const navBadgeJudol = document.getElementById('navBadgeJudol');
+      const navBadgePmo = document.getElementById('navBadgePmo');
+
+      if (mode === 'judol') {
+        viewJudol.classList.remove('hidden');
+        viewPmo.classList.add('hidden');
+        headerDepoBtn.classList.remove('hidden');
+
+        headerBadgePill.className = 'inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 mb-2';
+        headerBadgeDot.className = 'w-2 h-2 rounded-full bg-emerald-400 status-dot';
+        headerBadgeText.className = 'text-[11px] font-mono font-bold tracking-wider text-emerald-400 uppercase';
+        headerBadgeText.textContent = 'CLEAN MODE: ACTIVE';
+
+        headerMainTitle.className = 'bg-gradient-to-r from-sky-400 via-indigo-400 to-emerald-400 bg-clip-text text-transparent';
+        headerMainTitle.textContent = 'STOP JUDOL';
+        headerSubtitle.textContent = 'Kendalikan Hidupmu, Amankan Uangmu';
+        footerQuoteText.textContent = 'Bandar selalu menang jika kamu bermain. Kamu menang saat berhenti.';
+
+        navBtnJudol.className = 'w-full text-left p-3.5 rounded-2xl border border-emerald-500/50 bg-emerald-950/25 transition-all flex items-start gap-3';
+        navBtnPmo.className = 'w-full text-left p-3.5 rounded-2xl border border-slate-800 bg-slate-900/50 hover:border-purple-500/40 transition-all flex items-start gap-3';
+        navBadgeJudol.classList.remove('hidden');
+        navBadgePmo.classList.add('hidden');
+      } else {
+        viewJudol.classList.add('hidden');
+        viewPmo.classList.remove('hidden');
+        headerDepoBtn.classList.add('hidden');
+
+        headerBadgePill.className = 'inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-purple-500/15 border border-purple-500/35 mb-2';
+        headerBadgeDot.className = 'w-2 h-2 rounded-full bg-purple-400 status-dot';
+        headerBadgeText.className = 'text-[11px] font-mono font-bold tracking-wider text-purple-300 uppercase';
+        headerBadgeText.textContent = 'PURITY & HIJRAH MODE';
+
+        headerMainTitle.className = 'bg-gradient-to-r from-purple-400 via-sky-300 to-amber-300 bg-clip-text text-transparent';
+        headerMainTitle.textContent = 'ANTI PMO';
+        headerSubtitle.textContent = 'Jauhkan Diri dari Pikiran Kotor & Nafsu, Fokus Berubah Jadi Lebih Baik';
+        footerQuoteText.textContent = 'Kemenangan terbesar adalah saat kamu mampu menundukkan hawa nafsumu sendiri.';
+
+        navBtnPmo.className = 'w-full text-left p-3.5 rounded-2xl border border-purple-500/50 bg-purple-950/30 transition-all flex items-start gap-3';
+        navBtnJudol.className = 'w-full text-left p-3.5 rounded-2xl border border-slate-800 bg-slate-900/50 hover:border-emerald-500/40 transition-all flex items-start gap-3';
+        navBadgePmo.classList.remove('hidden');
+        navBadgeJudol.classList.add('hidden');
+      }
+
+      closeNavDrawer();
+      saveState();
+      updateUserNameUI();
+      renderApp();
+      renderPmoApp();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Format Rupiah
+    function formatRupiah(num) {
+      return 'Rp ' + Math.round(num).toLocaleString('id-ID');
+    }
+
+    // Tampilkan Notifikasi Toast Halus
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      
+      const styles = {
+        success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200 shadow-neon-emerald',
+        info: 'bg-sky-950/95 border-sky-500/50 text-sky-200 shadow-neon-blue',
+        purple: 'bg-purple-950/95 border-purple-500/50 text-purple-200 shadow-neon-purple',
+        warning: 'bg-amber-950/95 border-amber-500/50 text-amber-200',
+        danger: 'bg-rose-950/95 border-rose-500/50 text-rose-200 shadow-neon-danger'
+      };
+
+      const icons = {
+        success: `<svg class="w-4 h-4 text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>`,
+        info: `<svg class="w-4 h-4 text-sky-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>`,
+        purple: `<svg class="w-4 h-4 text-purple-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`,
+        warning: `<svg class="w-4 h-4 text-amber-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`,
+        danger: `<svg class="w-4 h-4 text-rose-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`
+      };
+
+      toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border backdrop-blur-md flex items-center gap-2.5 text-xs font-semibold transition-all duration-300 transform -translate-y-2 opacity-0 ${styles[type] || styles.info}`;
+      toast.innerHTML = `${icons[type] || icons.info}<span>${message}</span>`;
+
+      container.appendChild(toast);
+      requestAnimationFrame(() => {
+        toast.classList.remove('-translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('-translate-y-2', 'opacity-0');
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    // =====================================================================
+    // LOGIKA STOP JUDOL
+    // =====================================================================
+    function calculateMetrics() {
+      const monthCfg = MONTH_CONFIGS[appState.activeMonthId];
+      const checkedList = appState.checkedDays[appState.activeMonthId] || [];
+      const currentDay = appState.currentSimulatedDay[appState.activeMonthId];
+
+      const totalEligibleDays = monthCfg.totalDays - monthCfg.startActiveDay + 1;
+      const checkedCount = checkedList.length;
+      const percentage = Math.min(100, (checkedCount / totalEligibleDays) * 100);
+
+      const decChecked = (appState.checkedDays['2026-12'] || []).length;
+      const janChecked = (appState.checkedDays['2027-01'] || []).length;
+      const totalCleanDaysAll = decChecked + janChecked;
+
+      let currentStreak = 0;
+      const sortedChecked = [...checkedList].sort((a, b) => b - a);
+      if (sortedChecked.length > 0) {
+        currentStreak = 1;
+        for (let i = 0; i < sortedChecked.length - 1; i++) {
+          if (sortedChecked[i] - sortedChecked[i + 1] === 1) {
+            currentStreak++;
+          } else {
+            break;
+          }
+        }
+      }
+
+      if (appState.activeMonthId === '2027-01' && checkedList.includes(1)) {
+        const decList = appState.checkedDays['2026-12'] || [];
+        if (decList.includes(31)) {
+          let decStreak = 0;
+          for (let d = 31; d >= 7; d--) {
+            if (decList.includes(d)) decStreak++;
+            else break;
+          }
+          currentStreak += decStreak;
+        }
+      }
+
+      const savedMoney = totalCleanDaysAll * appState.dailyDepositEstimate;
+      const disciplineScore = appState.completedChallenges.reduce((sum, chId) => {
+        const found = CHALLENGES_DATA.find(c => c.id === chId);
+        return sum + (found ? found.points : 0);
+      }, 0) + (totalCleanDaysAll * 50);
+
+      return {
+        monthCfg,
+        checkedList,
+        currentDay,
+        totalEligibleDays,
+        checkedCount,
+        percentage,
+        totalCleanDaysAll,
+        currentStreak,
+        savedMoney,
+        disciplineScore
+      };
+    }
+
+    // Render SVG Icon untuk Pencapaian
+    function getAchievementIconSVG(type) {
+      switch (type) {
+        case 'spark':
+          return `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>`;
+        case 'shield':
+          return `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`;
+        case 'flame':
+          return `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>`;
+        case 'award':
+          return `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>`;
+        case 'crown':
+          return `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg>`;
+        case 'heartShield':
+          return `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>`;
+        case 'wallet':
+        default:
+          return `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>`;
+      }
+    }
+
+    // Render Keseluruhan UI STOP JUDOL
+    function renderApp() {
+      const m = calculateMetrics();
+
+      document.getElementById('activePeriodBadge').textContent = m.monthCfg.name.toUpperCase();
+      document.getElementById('percentageDisplay').textContent = `${m.percentage.toFixed(1)}%`;
+      document.getElementById('progressBarFill').style.width = `${m.percentage}%`;
+      document.getElementById('progressFractionText').textContent = `${m.checkedCount} / ${m.totalEligibleDays} Hari Aktif Bersih`;
+      document.getElementById('targetRuleHint').textContent = appState.activeMonthId === '2026-12'
+        ? '7–31 Des (25 Hari)'
+        : '1–31 Jan (31 Hari Full)';
+
+      document.getElementById('streakCountDisplay').textContent = m.currentStreak;
+      document.getElementById('savedMoneyDisplay').textContent = formatRupiah(m.savedMoney);
+
+      document.getElementById('calendarTitle').textContent = `Kalender ${m.monthCfg.name}`;
+      document.getElementById('calendarSubtitle').textContent = appState.activeMonthId === '2026-12'
+        ? 'Mulai pencatatan: 7 Desember 2026'
+        : 'Mode Tantangan Penuh: 1–31 Januari 2027';
+      document.getElementById('currentDayBadge').textContent = `${m.currentDay} ${m.monthCfg.shortMonth} ${m.monthCfg.year}`;
+
+      const noticeBox = document.getElementById('decemberNoticeBox');
+      if (appState.activeMonthId === '2026-12') {
+        noticeBox.classList.remove('hidden');
+        document.getElementById('switchMonthLabel').textContent = 'Reset Full Jan 2027';
+      } else {
+        noticeBox.classList.add('hidden');
+        document.getElementById('switchMonthLabel').textContent = 'Kembali ke Des 2026';
+      }
+
+      const calendarGrid = document.getElementById('calendarGrid');
+      calendarGrid.innerHTML = '';
+
+      for (let empty = 0; empty < m.monthCfg.firstDayOfWeek; empty++) {
+        const spacer = document.createElement('div');
+        spacer.className = 'aspect-square';
+        calendarGrid.appendChild(spacer);
+      }
+
+      for (let day = 1; day <= m.monthCfg.totalDays; day++) {
+        const isSkipped = day < m.monthCfg.startActiveDay;
+        const isChecked = m.checkedList.includes(day);
+        const isToday = day === m.currentDay;
+        const isFuture = day > m.currentDay;
+
+        const cell = document.createElement('button');
+        cell.type = 'button';
+        cell.disabled = isSkipped || isFuture;
+
+        let cellClasses = 'aspect-square rounded-xl flex flex-col items-center justify-center relative transition-all duration-200 select-none ';
+        let labelHtml = `<span class="text-xs font-mono font-bold">${day}</span>`;
+
+        if (isSkipped) {
+          cellClasses += 'bg-slate-900/50 border border-slate-800/80 text-slate-600 cursor-not-allowed opacity-55';
+          labelHtml += `<span class="text-[7px] font-mono uppercase tracking-tighter text-slate-600 mt-0.5">SKIP</span>`;
+        } else if (isChecked) {
+          cellClasses += 'bg-emerald-500/20 border border-emerald-400/70 text-emerald-300 shadow-[0_0_12px_rgba(16,185,129,0.22)]';
+          if (isToday) {
+            cellClasses += ' ring-2 ring-sky-400/70';
+          }
+          labelHtml += `<svg class="w-3 h-3 text-emerald-400 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>`;
+        } else if (isToday) {
+          cellClasses += 'bg-sky-500/20 border-2 border-sky-400 text-white shadow-neon-blue animate-pulse cursor-pointer';
+          labelHtml += `<span class="w-1.5 h-1.5 rounded-full bg-sky-400 mt-0.5"></span>`;
+          cell.onclick = () => handleDailyCheckIn();
+        } else if (isFuture) {
+          cellClasses += 'bg-slate-950/60 border border-slate-800/60 text-slate-600 cursor-not-allowed';
+        } else {
+          cellClasses += 'bg-slate-900/90 border border-slate-700/80 text-slate-300 hover:border-sky-500/50 cursor-pointer';
+          cell.onclick = () => handleRetroactiveCheckIn(day);
+        }
+
+        cell.className = cellClasses;
+        cell.innerHTML = labelHtml;
+        calendarGrid.appendChild(cell);
+      }
+
+      const mainBtn = document.getElementById('mainCheckInBtn');
+      const mainBtnText = document.getElementById('mainCheckInText');
+      const isTodayChecked = m.checkedList.includes(m.currentDay);
+
+      if (isTodayChecked) {
+        mainBtn.className = 'w-full py-3.5 px-4 rounded-2xl font-bold text-sm tracking-wide flex items-center justify-center gap-2.5 transition-all duration-200 bg-emerald-500/20 border border-emerald-500/50 text-emerald-300 shadow-neon-emerald cursor-default';
+        mainBtnText.textContent = `SUDAH CHECK-IN (${m.currentDay} ${m.monthCfg.shortMonth}) — BERSIH`;
+      } else {
+        mainBtn.className = 'w-full py-3.5 px-4 rounded-2xl font-bold text-sm tracking-wide flex items-center justify-center gap-2.5 transition-all duration-200 active:scale-[0.98] shadow-neon-blue bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white cursor-pointer';
+        mainBtnText.textContent = `CHECK-IN HARI INI (${m.currentDay} ${m.monthCfg.name.split(' ')[0].toUpperCase()})`;
+      }
+
+      renderChallenges(m.disciplineScore);
+      renderAchievements(m.totalCleanDaysAll, m.savedMoney, m.percentage);
+      renderJudolPastHistory();
+    }
+
+    // Render Evaluasi Riwayat Bulan Lalu ("Apakah Aku Berhasil?") — STOP JUDOL
+    function renderJudolPastHistory() {
+      const container = document.getElementById('judolPastMonthsList');
+      const badgeEl = document.getElementById('judolHistorySummaryBadge');
+      if (!container) return;
+
+      container.innerHTML = '';
+      const activeIdx = MONTH_ORDER.indexOf(appState.activeMonthId);
+      const userName = getDisplayUserName();
+
+      const pastMonthIds = MONTH_ORDER.filter((mId, idx) => {
+        if (idx < activeIdx) return true;
+        if (appState.archivedMonths.includes(mId) && mId !== appState.activeMonthId) return true;
+        return false;
+      });
+
+      const orderedPast = [...pastMonthIds].reverse();
+      let winCount = 0;
+
+      orderedPast.forEach(mId => {
+        const cfg = MONTH_CONFIGS[mId];
+        const checked = appState.checkedDays[mId] || [];
+        const checkedCount = checked.length;
+
+        if (cfg.isPreLaunch) {
+          const card = document.createElement('div');
+          card.className = 'p-4 rounded-2xl bg-slate-950/65 border border-slate-800/90 space-y-2.5';
+          card.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <span class="text-xs font-extrabold text-slate-300">${cfg.name}</span>
+                <p class="text-[10px] font-mono text-slate-500">Periode Sebelum Peluncuran (1–30 Nov 2026)</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-slate-800 border border-slate-700 text-[10px] font-mono font-bold text-slate-400">
+                DILEWATI (SKIP)
+              </span>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800/80 flex items-center justify-between gap-2">
+              <span class="text-[11px] text-slate-400 font-medium">Apakah ${userName} Berhasil?</span>
+              <span class="text-[11px] font-mono font-bold text-slate-300">BELUM MULAI (SKIP)</span>
+            </div>
+            <p class="text-[11px] text-slate-400 leading-relaxed">
+              Bulan ini dilewati karena komitmen pencatatan baru dimulai pada <span class="text-sky-400 font-semibold">7 Desember 2026</span>. Fokus menangkan bulan aktifmu sekarang!
+            </p>
+          `;
+          container.appendChild(card);
+          return;
+        }
+
+        const totalEligible = cfg.totalDays - cfg.startActiveDay + 1;
+        const pct = Math.min(100, (checkedCount / totalEligible) * 100);
+        const isSuccess = checkedCount >= totalEligible;
+        const moneySaved = checkedCount * appState.dailyDepositEstimate;
+
+        if (isSuccess) winCount++;
+
+        const card = document.createElement('div');
+        card.className = `p-4 rounded-2xl border space-y-3 transition-all ${
+          isSuccess
+            ? 'bg-gradient-to-br from-emerald-950/35 to-slate-950/85 border-emerald-500/45 shadow-[0_0_18px_rgba(16,185,129,0.12)]'
+            : 'bg-gradient-to-br from-amber-950/20 to-slate-950/85 border-amber-500/35'
+        }`;
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-extrabold text-white">${cfg.name}</span>
+              <p class="text-[10px] font-mono text-slate-400">Target Aktif: ${cfg.startActiveDay}–${cfg.totalDays} ${cfg.shortMonth} (${totalEligible} Hari)</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-[10px] font-mono font-bold border ${
+              isSuccess
+                ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-300'
+                : 'bg-amber-500/15 border-amber-400/40 text-amber-300'
+            }">
+              ${isSuccess ? `BERHASIL (${pct.toFixed(0)}%)` : `SEBAGIAN (${pct.toFixed(1)}%)`}
+            </span>
+          </div>
+
+          <div class="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between gap-2">
+            <span class="text-[11px] text-slate-300 font-semibold">Apakah ${userName} Berhasil?</span>
+            <span class="text-[11px] font-mono font-extrabold ${isSuccess ? 'text-emerald-400' : 'text-amber-300'}">
+              ${isSuccess ? 'YA, BERHASIL MENANG!' : 'BELUM PENUH — TERUS BERJUANG'}
+            </span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 pt-0.5 text-center">
+            <div class="p-2 rounded-xl bg-slate-900/70 border border-slate-800/80">
+              <span class="block text-[9px] font-mono text-slate-400">HARI BERSIH</span>
+              <span class="text-xs font-mono font-bold text-white">${checkedCount}/${totalEligible}</span>
+            </div>
+            <div class="p-2 rounded-xl bg-slate-900/70 border border-slate-800/80">
+              <span class="block text-[9px] font-mono text-slate-400">SKOR</span>
+              <span class="text-xs font-mono font-bold ${isSuccess ? 'text-emerald-400' : 'text-amber-300'}">${pct.toFixed(1)}%</span>
+            </div>
+            <div class="p-2 rounded-xl bg-slate-900/70 border border-slate-800/80">
+              <span class="block text-[9px] font-mono text-slate-400">UANG AMAN</span>
+              <span class="text-[11px] font-mono font-bold text-sky-300 truncate block">${formatRupiah(moneySaved)}</span>
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+
+      if (badgeEl) {
+        badgeEl.textContent = `${winCount} BULAN MENANG`;
+      }
+    }
+
+    function renderChallenges(disciplineScore) {
+      document.getElementById('disciplineScoreDisplay').textContent = disciplineScore;
+      const listEl = document.getElementById('challengesList');
+      listEl.innerHTML = '';
+
+      CHALLENGES_DATA.forEach(ch => {
+        const isDone = appState.completedChallenges.includes(ch.id);
+        const item = document.createElement('div');
+        item.onclick = () => toggleChallenge(ch.id);
+        item.className = `cursor-pointer p-3.5 rounded-2xl border transition-all duration-200 flex items-start gap-3 active:scale-[0.99] ${
+          isDone
+            ? 'bg-emerald-950/25 border-emerald-500/40'
+            : 'bg-slate-950/60 border-slate-800/90 hover:border-slate-700'
+        }`;
+
+        item.innerHTML = `
+          <div class="w-5 h-5 rounded-lg mt-0.5 flex items-center justify-center shrink-0 transition-colors ${
+            isDone
+              ? 'bg-emerald-500 text-slate-950'
+              : 'bg-slate-900 border border-slate-600 text-transparent'
+          }">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"/>
+            </svg>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between gap-2 mb-0.5">
+              <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 text-sky-400">${ch.tag}</span>
+              <span class="text-[11px] font-mono font-bold ${isDone ? 'text-emerald-400' : 'text-amber-400'}">+${ch.points} PTS</span>
+            </div>
+            <h4 class="text-xs font-bold ${isDone ? 'text-emerald-300 line-through opacity-85' : 'text-white'}">${ch.title}</h4>
+            <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">${ch.desc}</p>
+          </div>
+        `;
+        listEl.appendChild(item);
+      });
+    }
+
+    function renderAchievements(totalCleanDays, savedMoney) {
+      const grid = document.getElementById('achievementsGrid');
+      grid.innerHTML = '';
+
+      const last30Count = Math.min(30, totalCleanDays);
+      document.getElementById('last30DaysCount').textContent = last30Count;
+
+      let unlockedCount = 0;
+
+      ACHIEVEMENTS_DATA.forEach(ach => {
+        let isUnlocked = false;
+        let progressText = '';
+
+        if (ach.targetDays) {
+          isUnlocked = totalCleanDays >= ach.targetDays;
+          const capped = Math.min(ach.targetDays, totalCleanDays);
+          progressText = `${capped}/${ach.targetDays} Hari`;
+        } else if (ach.targetMoney) {
+          isUnlocked = savedMoney >= ach.targetMoney;
+          progressText = isUnlocked ? 'Tercapai' : `${Math.min(100, Math.round((savedMoney / ach.targetMoney) * 100))}%`;
+        }
+
+        if (isUnlocked) unlockedCount++;
+
+        const card = document.createElement('div');
+        card.className = `p-3.5 rounded-2xl border flex items-center gap-3.5 transition-all ${
+          isUnlocked
+            ? 'bg-gradient-to-r from-emerald-950/35 to-slate-900/80 border-emerald-500/40 shadow-[0_0_15px_rgba(16,185,129,0.1)]'
+            : 'bg-slate-950/55 border-slate-800/80 opacity-70'
+        }`;
+
+        card.innerHTML = `
+          <div class="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 border ${
+            isUnlocked
+              ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-400'
+              : 'bg-slate-900 border-slate-800 text-slate-500'
+          }">
+            ${getAchievementIconSVG(ach.iconType)}
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between gap-2">
+              <h4 class="text-xs font-bold truncate ${isUnlocked ? 'text-white' : 'text-slate-300'}">${ach.title}</h4>
+              <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full shrink-0 ${
+                isUnlocked
+                  ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+                  : 'bg-slate-900 text-slate-400 border border-slate-800'
+              }">
+                ${isUnlocked ? 'TERBUKA' : progressText}
+              </span>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">${ach.desc}</p>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+
+      document.getElementById('achievementCounter').textContent = `${unlockedCount}/${ACHIEVEMENTS_DATA.length}`;
+    }
+
+    function handleDailyCheckIn() {
+      const mId = appState.activeMonthId;
+      const day = appState.currentSimulatedDay[mId];
+      const list = appState.checkedDays[mId];
+
+      if (list.includes(day)) {
+        showToast('Kamu sudah check-in bersih untuk hari ini!', 'info');
+        return;
+      }
+
+      list.push(day);
+      saveState();
+      renderApp();
+
+      const metrics = calculateMetrics();
+      showToast(`Mantap ${getDisplayUserName()}! Check-in ${day} ${metrics.monthCfg.name} berhasil (+${(100 / metrics.totalEligibleDays).toFixed(1)}%)`, 'success');
+
+      checkVictoryCondition(metrics);
+    }
+
+    function handleRetroactiveCheckIn(day) {
+      const mId = appState.activeMonthId;
+      const list = appState.checkedDays[mId];
+      if (!list.includes(day)) {
+        list.push(day);
+        saveState();
+        renderApp();
+        const metrics = calculateMetrics();
+        showToast(`Tanggal ${day} ${metrics.monthCfg.shortMonth} ditandai bersih!`, 'success');
+        checkVictoryCondition(metrics);
+      }
+    }
+
+    function checkVictoryCondition(metrics) {
+      if (metrics.percentage >= 100 && !appState.victoryShownForMonth[appState.activeMonthId]) {
+        appState.victoryShownForMonth[appState.activeMonthId] = true;
+        saveState();
+
+        const userName = getDisplayUserName();
+        const isFullMonth = appState.activeMonthId === '2027-01';
+        document.getElementById('victoryModalTitle').textContent = isFullMonth
+          ? `VICTORY ${userName.toUpperCase()}: 1 BULAN BEBAS JUDOL!`
+          : `VICTORY ${userName.toUpperCase()}: DESEMBER BERSIH 100%!`;
+        document.getElementById('victoryModalDesc').textContent = isFullMonth
+          ? `Selamat ${userName}! Kamu menaklukkan 31 hari penuh di Januari 2027 tanpa menyentuh deposit judi online. Kamu pemenang sesungguhnya!`
+          : `Target Desember 2026 (7–31 Des) berhasil disapu bersih 100% oleh ${userName}! Lanjutkan ke Januari 2027 untuk rekor 1 bulan penuh.`;
+        document.getElementById('victorySummaryLabel').textContent = 'Total Uang Berhasil Diamankan';
+        document.getElementById('victorySavedAmount').textContent = formatRupiah(metrics.savedMoney);
+
+        openVictoryModal();
+      }
+    }
+
+    function toggleMonthMode() {
+      if (appState.activeMonthId === '2026-12') {
+        if (!appState.archivedMonths.includes('2026-12')) {
+          appState.archivedMonths.push('2026-12');
+        }
+        appState.activeMonthId = '2027-01';
+        if (!appState.currentSimulatedDay['2027-01']) {
+          appState.currentSimulatedDay['2027-01'] = 1;
+        }
+        if (!Array.isArray(appState.checkedDays['2027-01'])) {
+          appState.checkedDays['2027-01'] = [];
+        }
+        saveState();
+        renderApp();
+        showToast('Masuk Januari 2027! Progres Desember 2026 tersimpan di Riwayat Bulan Lalu.', 'info');
+      } else {
+        appState.activeMonthId = '2026-12';
+        saveState();
+        renderApp();
+        showToast('Kembali ke tampilan Desember 2026 (Progres tetap tersimpan).', 'info');
+      }
+    }
+
+    function simulateNextDay() {
+      const mId = appState.activeMonthId;
+      const monthCfg = MONTH_CONFIGS[mId];
+      const current = appState.currentSimulatedDay[mId];
+
+      if (!appState.checkedDays[mId].includes(current)) {
+        appState.checkedDays[mId].push(current);
+      }
+
+      if (current < monthCfg.totalDays) {
+        appState.currentSimulatedDay[mId] = current + 1;
+        saveState();
+        renderApp();
+        const metrics = calculateMetrics();
+        showToast(`Simulasi maju ke tanggal ${appState.currentSimulatedDay[mId]} ${monthCfg.name}`, 'info');
+        checkVictoryCondition(metrics);
+      } else {
+        saveState();
+        renderApp();
+        const metrics = calculateMetrics();
+        checkVictoryCondition(metrics);
+        showToast(`Sudah mencapai akhir bulan ${monthCfg.name}!`, 'warning');
+      }
+    }
+
+    function toggleChallenge(challengeId) {
+      const idx = appState.completedChallenges.indexOf(challengeId);
+      if (idx === -1) {
+        appState.completedChallenges.push(challengeId);
+        showToast('Tantangan selesai! Skor disiplin bertambah.', 'success');
+      } else {
+        appState.completedChallenges.splice(idx, 1);
+      }
+      saveState();
+      renderApp();
+    }
+
+    // =====================================================================
+    // LOGIKA ANTI PMO (SELF-CONTROL & PURITY TRACKER)
+    // =====================================================================
+    function calculatePmoMetrics() {
+      const monthCfg = MONTH_CONFIGS[pmoState.activeMonthId];
+      const checkedList = pmoState.checkedDays[pmoState.activeMonthId] || [];
+      const currentDay = pmoState.currentSimulatedDay[pmoState.activeMonthId];
+
+      const totalEligibleDays = monthCfg.totalDays - monthCfg.startActiveDay + 1;
+      const checkedCount = checkedList.length;
+      const percentage = Math.min(100, (checkedCount / totalEligibleDays) * 100);
+
+      const decChecked = (pmoState.checkedDays['2026-12'] || []).length;
+      const janChecked = (pmoState.checkedDays['2027-01'] || []).length;
+      const totalCleanDaysAll = decChecked + janChecked;
+
+      let currentStreak = 0;
+      const sortedChecked = [...checkedList].sort((a, b) => b - a);
+      if (sortedChecked.length > 0) {
+        currentStreak = 1;
+        for (let i = 0; i < sortedChecked.length - 1; i++) {
+          if (sortedChecked[i] - sortedChecked[i + 1] === 1) {
+            currentStreak++;
+          } else {
+            break;
+          }
+        }
+      }
+
+      if (pmoState.activeMonthId === '2027-01' && checkedList.includes(1)) {
+        const decList = pmoState.checkedDays['2026-12'] || [];
+        if (decList.includes(31)) {
+          let decStreak = 0;
+          for (let d = 31; d >= 7; d--) {
+            if (decList.includes(d)) decStreak++;
+            else break;
+          }
+          currentStreak += decStreak;
+        }
+      }
+
+      const challengePts = pmoState.completedChallenges.reduce((sum, chId) => {
+        const found = PMO_CHALLENGES_DATA.find(c => c.id === chId);
+        return sum + (found ? found.points : 0);
+      }, 0);
+      const purityScore = challengePts + (totalCleanDaysAll * 50);
+
+      return {
+        monthCfg,
+        checkedList,
+        currentDay,
+        totalEligibleDays,
+        checkedCount,
+        percentage,
+        totalCleanDaysAll,
+        currentStreak,
+        purityScore,
+        challengePts
+      };
+    }
+
+    function renderPmoApp() {
+      const m = calculatePmoMetrics();
+
+      document.getElementById('pmoActivePeriodBadge').textContent = m.monthCfg.name.toUpperCase();
+      document.getElementById('pmoPercentageDisplay').textContent = `${m.percentage.toFixed(1)}%`;
+      document.getElementById('pmoProgressBarFill').style.width = `${m.percentage}%`;
+      document.getElementById('pmoProgressFractionText').textContent = `${m.checkedCount} / ${m.totalEligibleDays} Hari Aktif Bersih`;
+      document.getElementById('pmoTargetRuleHint').textContent = pmoState.activeMonthId === '2026-12'
+        ? '7–31 Des (25 Hari)'
+        : '1–31 Jan (31 Hari Full)';
+
+      document.getElementById('pmoStreakCountDisplay').textContent = m.currentStreak;
+      document.getElementById('pmoPurityScoreDisplay').textContent = m.purityScore;
+
+      document.getElementById('pmoCalendarTitle').textContent = `Kalender ${m.monthCfg.name}`;
+      document.getElementById('pmoCalendarSubtitle').textContent = pmoState.activeMonthId === '2026-12'
+        ? 'Mulai pencatatan: 7 Desember 2026'
+        : 'Mode Tantangan Penuh: 1–31 Januari 2027';
+      document.getElementById('pmoCurrentDayBadge').textContent = `${m.currentDay} ${m.monthCfg.shortMonth} ${m.monthCfg.year}`;
+
+      const pmoNoticeBox = document.getElementById('pmoDecemberNoticeBox');
+      if (pmoState.activeMonthId === '2026-12') {
+        pmoNoticeBox.classList.remove('hidden');
+        document.getElementById('pmoSwitchMonthLabel').textContent = 'Reset Full Jan 2027';
+      } else {
+        pmoNoticeBox.classList.add('hidden');
+        document.getElementById('pmoSwitchMonthLabel').textContent = 'Kembali ke Des 2026';
+      }
+
+      const pmoGrid = document.getElementById('pmoCalendarGrid');
+      pmoGrid.innerHTML = '';
+
+      for (let empty = 0; empty < m.monthCfg.firstDayOfWeek; empty++) {
+        const spacer = document.createElement('div');
+        spacer.className = 'aspect-square';
+        pmoGrid.appendChild(spacer);
+      }
+
+      for (let day = 1; day <= m.monthCfg.totalDays; day++) {
+        const isSkipped = day < m.monthCfg.startActiveDay;
+        const isChecked = m.checkedList.includes(day);
+        const isToday = day === m.currentDay;
+        const isFuture = day > m.currentDay;
+
+        const cell = document.createElement('button');
+        cell.type = 'button';
+        cell.disabled = isSkipped || isFuture;
+
+        let cellClasses = 'aspect-square rounded-xl flex flex-col items-center justify-center relative transition-all duration-200 select-none ';
+        let labelHtml = `<span class="text-xs font-mono font-bold">${day}</span>`;
+
+        if (isSkipped) {
+          cellClasses += 'bg-slate-900/50 border border-slate-800/80 text-slate-600 cursor-not-allowed opacity-55';
+          labelHtml += `<span class="text-[7px] font-mono uppercase tracking-tighter text-slate-600 mt-0.5">SKIP</span>`;
+        } else if (isChecked) {
+          cellClasses += 'bg-emerald-500/20 border border-emerald-400/70 text-emerald-300 shadow-[0_0_12px_rgba(16,185,129,0.22)]';
+          if (isToday) {
+            cellClasses += ' ring-2 ring-purple-400/70';
+          }
+          labelHtml += `<svg class="w-3 h-3 text-emerald-400 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>`;
+        } else if (isToday) {
+          cellClasses += 'bg-purple-500/25 border-2 border-purple-400 text-white shadow-neon-purple animate-pulse cursor-pointer';
+          labelHtml += `<span class="w-1.5 h-1.5 rounded-full bg-purple-400 mt-0.5"></span>`;
+          cell.onclick = () => handlePmoDailyCheckIn();
+        } else if (isFuture) {
+          cellClasses += 'bg-slate-950/60 border border-slate-800/60 text-slate-600 cursor-not-allowed';
+        } else {
+          cellClasses += 'bg-slate-900/90 border border-slate-700/80 text-slate-300 hover:border-purple-500/50 cursor-pointer';
+          cell.onclick = () => handlePmoRetroactiveCheckIn(day);
+        }
+
+        cell.className = cellClasses;
+        cell.innerHTML = labelHtml;
+        pmoGrid.appendChild(cell);
+      }
+
+      const mainBtn = document.getElementById('pmoMainCheckInBtn');
+      const mainBtnText = document.getElementById('pmoMainCheckInText');
+      const isTodayChecked = m.checkedList.includes(m.currentDay);
+
+      if (isTodayChecked) {
+        mainBtn.className = 'w-full py-3.5 px-4 rounded-2xl font-bold text-sm tracking-wide flex items-center justify-center gap-2.5 transition-all duration-200 bg-emerald-500/20 border border-emerald-500/50 text-emerald-300 shadow-neon-emerald cursor-default';
+        mainBtnText.textContent = `SUDAH CHECK-IN (${m.currentDay} ${m.monthCfg.shortMonth}) — PIKIRAN BERSIH`;
+      } else {
+        mainBtn.className = 'w-full py-3.5 px-4 rounded-2xl font-bold text-sm tracking-wide flex items-center justify-center gap-2.5 transition-all duration-200 active:scale-[0.98] shadow-neon-purple bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white cursor-pointer';
+        mainBtnText.textContent = `CHECK-IN BERSIH HARI INI (${m.currentDay} ${m.monthCfg.name.split(' ')[0].toUpperCase()})`;
+      }
+
+      renderPmoChallenges(m.purityScore);
+      renderPmoAchievements(m.totalCleanDaysAll);
+      renderPmoPastHistory();
+    }
+
+    // Render Evaluasi Riwayat Bulan Lalu ("Apakah Aku Berhasil?") — ANTI PMO
+    function renderPmoPastHistory() {
+      const container = document.getElementById('pmoPastMonthsList');
+      const badgeEl = document.getElementById('pmoHistorySummaryBadge');
+      if (!container) return;
+
+      container.innerHTML = '';
+      const activeIdx = MONTH_ORDER.indexOf(pmoState.activeMonthId);
+      const userName = getDisplayUserName();
+
+      const pastMonthIds = MONTH_ORDER.filter((mId, idx) => {
+        if (idx < activeIdx) return true;
+        if (pmoState.archivedMonths.includes(mId) && mId !== pmoState.activeMonthId) return true;
+        return false;
+      });
+
+      const orderedPast = [...pastMonthIds].reverse();
+      let winCount = 0;
+
+      orderedPast.forEach(mId => {
+        const cfg = MONTH_CONFIGS[mId];
+        const checked = pmoState.checkedDays[mId] || [];
+        const checkedCount = checked.length;
+
+        if (cfg.isPreLaunch) {
+          const card = document.createElement('div');
+          card.className = 'p-4 rounded-2xl bg-slate-950/65 border border-slate-800/90 space-y-2.5';
+          card.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <span class="text-xs font-extrabold text-slate-300">${cfg.name}</span>
+                <p class="text-[10px] font-mono text-slate-500">Periode Sebelum Hijrah (1–30 Nov 2026)</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-slate-800 border border-slate-700 text-[10px] font-mono font-bold text-slate-400">
+                DILEWATI (SKIP)
+              </span>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800/80 flex items-center justify-between gap-2">
+              <span class="text-[11px] text-slate-400 font-medium">Apakah ${userName} Berhasil?</span>
+              <span class="text-[11px] font-mono font-bold text-slate-300">BELUM MULAI (SKIP)</span>
+            </div>
+            <p class="text-[11px] text-slate-400 leading-relaxed">
+              Masa lalu biarlah berlalu. Perjalanan pembersihan pikiran dimulai pada <span class="text-purple-400 font-semibold">7 Desember 2026</span>. Fokus jaga hari ini!
+            </p>
+          `;
+          container.appendChild(card);
+          return;
+        }
+
+        const totalEligible = cfg.totalDays - cfg.startActiveDay + 1;
+        const pct = Math.min(100, (checkedCount / totalEligible) * 100);
+        const isSuccess = checkedCount >= totalEligible;
+        const monthHijrahPts = checkedCount * 50;
+
+        if (isSuccess) winCount++;
+
+        const card = document.createElement('div');
+        card.className = `p-4 rounded-2xl border space-y-3 transition-all ${
+          isSuccess
+            ? 'bg-gradient-to-br from-purple-950/40 to-slate-950/85 border-purple-400/45 shadow-[0_0_18px_rgba(168,85,247,0.14)]'
+            : 'bg-gradient-to-br from-amber-950/20 to-slate-950/85 border-amber-500/35'
+        }`;
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-extrabold text-white">${cfg.name}</span>
+              <p class="text-[10px] font-mono text-slate-400">Target Aktif: ${cfg.startActiveDay}–${cfg.totalDays} ${cfg.shortMonth} (${totalEligible} Hari)</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-[10px] font-mono font-bold border ${
+              isSuccess
+                ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-300'
+                : 'bg-amber-500/15 border-amber-400/40 text-amber-300'
+            }">
+              ${isSuccess ? `BERHASIL (${pct.toFixed(0)}%)` : `SEBAGIAN (${pct.toFixed(1)}%)`}
+            </span>
+          </div>
+
+          <div class="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between gap-2">
+            <span class="text-[11px] text-slate-300 font-semibold">Apakah ${userName} Berhasil?</span>
+            <span class="text-[11px] font-mono font-extrabold ${isSuccess ? 'text-emerald-400' : 'text-amber-300'}">
+              ${isSuccess ? 'YA, PIKIRAN TERJAGA BERSIH!' : 'BELUM PENUH — BANGKIT LAGI'}
+            </span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 pt-0.5 text-center">
+            <div class="p-2 rounded-xl bg-slate-900/70 border border-slate-800/80">
+              <span class="block text-[9px] font-mono text-slate-400">HARI BERSIH</span>
+              <span class="text-xs font-mono font-bold text-white">${checkedCount}/${totalEligible}</span>
+            </div>
+            <div class="p-2 rounded-xl bg-slate-900/70 border border-slate-800/80">
+              <span class="block text-[9px] font-mono text-slate-400">KEMURNIAN</span>
+              <span class="text-xs font-mono font-bold ${isSuccess ? 'text-emerald-400' : 'text-amber-300'}">${pct.toFixed(1)}%</span>
+            </div>
+            <div class="p-2 rounded-xl bg-slate-900/70 border border-slate-800/80">
+              <span class="block text-[9px] font-mono text-slate-400">POIN HIJRAH</span>
+              <span class="text-xs font-mono font-bold text-purple-300">+${monthHijrahPts} PTS</span>
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+
+      if (badgeEl) {
+        badgeEl.textContent = `${winCount} BULAN MENANG`;
+      }
+    }
+
+    function renderPmoChallenges(purityScore) {
+      document.getElementById('pmoChallengePtsBadge').textContent = purityScore;
+      const listEl = document.getElementById('pmoChallengesList');
+      listEl.innerHTML = '';
+
+      PMO_CHALLENGES_DATA.forEach(ch => {
+        const isDone = pmoState.completedChallenges.includes(ch.id);
+        const item = document.createElement('div');
+        item.onclick = () => togglePmoChallenge(ch.id);
+        item.className = `cursor-pointer p-3.5 rounded-2xl border transition-all duration-200 flex items-start gap-3 active:scale-[0.99] ${
+          isDone
+            ? 'bg-purple-950/30 border-purple-500/45'
+            : 'bg-slate-950/60 border-slate-800/90 hover:border-slate-700'
+        }`;
+
+        item.innerHTML = `
+          <div class="w-5 h-5 rounded-lg mt-0.5 flex items-center justify-center shrink-0 transition-colors ${
+            isDone
+              ? 'bg-purple-500 text-white'
+              : 'bg-slate-900 border border-slate-600 text-transparent'
+          }">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"/>
+            </svg>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between gap-2 mb-0.5">
+              <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 text-purple-300">${ch.tag}</span>
+              <span class="text-[11px] font-mono font-bold ${isDone ? 'text-emerald-400' : 'text-amber-400'}">+${ch.points} PTS</span>
+            </div>
+            <h4 class="text-xs font-bold ${isDone ? 'text-purple-200 line-through opacity-85' : 'text-white'}">${ch.title}</h4>
+            <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">${ch.desc}</p>
+          </div>
+        `;
+        listEl.appendChild(item);
+      });
+    }
+
+    function renderPmoAchievements(totalCleanDays) {
+      const grid = document.getElementById('pmoAchievementsGrid');
+      grid.innerHTML = '';
+
+      const last30Count = Math.min(30, totalCleanDays);
+      document.getElementById('pmoLast30DaysCount').textContent = last30Count;
+
+      let unlockedCount = 0;
+
+      PMO_ACHIEVEMENTS_DATA.forEach(ach => {
+        let isUnlocked = false;
+        let progressText = '';
+
+        if (ach.targetDays) {
+          isUnlocked = totalCleanDays >= ach.targetDays;
+          const capped = Math.min(ach.targetDays, totalCleanDays);
+          progressText = `${capped}/${ach.targetDays} Hari`;
+        } else if (ach.targetAllChallenges) {
+          const doneCount = pmoState.completedChallenges.length;
+          isUnlocked = doneCount >= PMO_CHALLENGES_DATA.length;
+          progressText = `${doneCount}/${PMO_CHALLENGES_DATA.length} Misi`;
+        }
+
+        if (isUnlocked) unlockedCount++;
+
+        const card = document.createElement('div');
+        card.className = `p-3.5 rounded-2xl border flex items-center gap-3.5 transition-all ${
+          isUnlocked
+            ? 'bg-gradient-to-r from-purple-950/40 to-slate-900/85 border-purple-400/45 shadow-[0_0_15px_rgba(168,85,247,0.12)]'
+            : 'bg-slate-950/55 border-slate-800/80 opacity-70'
+        }`;
+
+        card.innerHTML = `
+          <div class="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 border ${
+            isUnlocked
+              ? 'bg-purple-500/20 border-purple-400/50 text-amber-300'
+              : 'bg-slate-900 border-slate-800 text-slate-500'
+          }">
+            ${getAchievementIconSVG(ach.iconType)}
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between gap-2">
+              <h4 class="text-xs font-bold truncate ${isUnlocked ? 'text-white' : 'text-slate-300'}">${ach.title}</h4>
+              <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full shrink-0 ${
+                isUnlocked
+                  ? 'bg-amber-500/20 text-amber-300 border border-amber-500/35'
+                  : 'bg-slate-900 text-slate-400 border border-slate-800'
+              }">
+                ${isUnlocked ? 'TERBUKA' : progressText}
+              </span>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">${ach.desc}</p>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+
+      document.getElementById('pmoAchievementCounter').textContent = `${unlockedCount}/${PMO_ACHIEVEMENTS_DATA.length}`;
+    }
+
+    function handlePmoDailyCheckIn() {
+      const mId = pmoState.activeMonthId;
+      const day = pmoState.currentSimulatedDay[mId];
+      const list = pmoState.checkedDays[mId];
+
+      if (list.includes(day)) {
+        showToast('Alhamdulillah, kamu sudah check-in bersih hari ini!', 'purple');
+        return;
+      }
+
+      list.push(day);
+      saveState();
+      renderPmoApp();
+
+      const metrics = calculatePmoMetrics();
+      showToast(`Luar biasa ${getDisplayUserName()}! Hari ke-${day} ${metrics.monthCfg.name} terjaga bersih (+${(100 / metrics.totalEligibleDays).toFixed(1)}%)`, 'purple');
+      checkPmoVictoryCondition(metrics);
+    }
+
+    function handlePmoRetroactiveCheckIn(day) {
+      const mId = pmoState.activeMonthId;
+      const list = pmoState.checkedDays[mId];
+      if (!list.includes(day)) {
+        list.push(day);
+        saveState();
+        renderPmoApp();
+        const metrics = calculatePmoMetrics();
+        showToast(`Tanggal ${day} ${metrics.monthCfg.shortMonth} ditandai bersih!`, 'purple');
+        checkPmoVictoryCondition(metrics);
+      }
+    }
+
+    function checkPmoVictoryCondition(metrics) {
+      if (metrics.percentage >= 100 && !pmoState.victoryShownForMonth[pmoState.activeMonthId]) {
+        pmoState.victoryShownForMonth[pmoState.activeMonthId] = true;
+        saveState();
+
+        const userName = getDisplayUserName();
+        const isFullMonth = pmoState.activeMonthId === '2027-01';
+        document.getElementById('victoryModalTitle').textContent = isFullMonth
+          ? `PURE MIND MASTER ${userName.toUpperCase()}: 31 HARI BERSIH!`
+          : `VICTORY ${userName.toUpperCase()}: DESEMBER SUCI 100%!`;
+        document.getElementById('victoryModalDesc').textContent = isFullMonth
+          ? `Selamat ${userName}! Kamu berhasil menaklukkan hawa nafsu selama 1 bulan penuh di Januari 2027. Kamu telah menjadi pribadi baru yang kuat!`
+          : `Target Desember 2026 (7–31 Des) berhasil kamu jaga 100% bersih, ${userName}! Lanjutkan ke Januari 2027 untuk rekor 1 bulan penuh.`;
+        document.getElementById('victorySummaryLabel').textContent = 'Total Poin Hijrah & Kendali Diri';
+        document.getElementById('victorySavedAmount').textContent = `${metrics.purityScore} PTS`;
+
+        openVictoryModal();
+      }
+    }
+
+    function togglePmoMonthMode() {
+      if (pmoState.activeMonthId === '2026-12') {
+        if (!pmoState.archivedMonths.includes('2026-12')) {
+          pmoState.archivedMonths.push('2026-12');
+        }
+        pmoState.activeMonthId = '2027-01';
+        if (!pmoState.currentSimulatedDay['2027-01']) {
+          pmoState.currentSimulatedDay['2027-01'] = 1;
+        }
+        if (!Array.isArray(pmoState.checkedDays['2027-01'])) {
+          pmoState.checkedDays['2027-01'] = [];
+        }
+        saveState();
+        renderPmoApp();
+        showToast('Masuk Januari 2027! Progres Desember 2026 tersimpan di Riwayat Bulan Lalu.', 'purple');
+      } else {
+        pmoState.activeMonthId = '2026-12';
+        saveState();
+        renderPmoApp();
+        showToast('Kembali ke tampilan Desember 2026 (Progres tetap tersimpan).', 'info');
+      }
+    }
+
+    function simulatePmoNextDay() {
+      const mId = pmoState.activeMonthId;
+      const monthCfg = MONTH_CONFIGS[mId];
+      const current = pmoState.currentSimulatedDay[mId];
+
+      if (!pmoState.checkedDays[mId].includes(current)) {
+        pmoState.checkedDays[mId].push(current);
+      }
+
+      if (current < monthCfg.totalDays) {
+        pmoState.currentSimulatedDay[mId] = current + 1;
+        saveState();
+        renderPmoApp();
+        const metrics = calculatePmoMetrics();
+        showToast(`Simulasi maju ke tanggal ${pmoState.currentSimulatedDay[mId]} ${monthCfg.name}`, 'purple');
+        checkPmoVictoryCondition(metrics);
+      } else {
+        saveState();
+        renderPmoApp();
+        const metrics = calculatePmoMetrics();
+        checkPmoVictoryCondition(metrics);
+        showToast(`Sudah mencapai akhir bulan ${monthCfg.name}!`, 'warning');
+      }
+    }
+
+    function togglePmoChallenge(challengeId) {
+      const idx = pmoState.completedChallenges.indexOf(challengeId);
+      if (idx === -1) {
+        pmoState.completedChallenges.push(challengeId);
+        showToast('Misi Anti-PMO selesai! Kendali dirimu makin kokoh.', 'purple');
+      } else {
+        pmoState.completedChallenges.splice(idx, 1);
+      }
+      saveState();
+      renderPmoApp();
+    }
+
+    // =====================================================================
+    // URGENT CALM MODE (BREATHING 4-4-6 & DISTRACTION SHIELD)
+    // =====================================================================
+    let breathingInterval = null;
+    let isBreathingActive = false;
+
+    const GROUNDING_REMINDERS = [
+      '"Alihkan pandangan sekarang, tarik napas dalam, dan ingat niatmu untuk berubah menjadi pribadi yang bersih."',
+      '"Rasa ingin itu hanya gelombang sementara 5 menit. Bertahanlah sebentar lagi, kamu pasti menang."',
+      '"Tuhan melihat perjuanganmu menahan hawa nafsu saat sendirian. Jangan sia-siakan streak bersihmu."',
+      '"Letakkan HP sekarang, berdiri, dan ganti posisimu. Kendali ada di tanganmu, bukan nafsumu."'
+    ];
+
+    function openUrgentCalmModal() {
+      const randomQuote = GROUNDING_REMINDERS[Math.floor(Math.random() * GROUNDING_REMINDERS.length)];
+      document.getElementById('groundingQuoteDisplay').textContent = randomQuote;
+
+      const modal = document.getElementById('urgentCalmModal');
+      modal.classList.remove('opacity-0', 'invisible');
+      modal.querySelector('.modal-content').classList.remove('scale-95');
+    }
+
+    function closeUrgentCalmModal() {
+      stopBreathingExercise();
+      const modal = document.getElementById('urgentCalmModal');
+      modal.classList.add('opacity-0', 'invisible');
+      modal.querySelector('.modal-content').classList.add('scale-95');
+    }
+
+    function toggleBreathingExercise() {
+      if (isBreathingActive) {
+        stopBreathingExercise();
+      } else {
+        startBreathingExercise();
+      }
+    }
+
+    function startBreathingExercise() {
+      isBreathingActive = true;
+      const btn = document.getElementById('toggleBreathBtn');
+      const circle = document.getElementById('breathingCircle');
+      const phaseLabel = document.getElementById('breathPhaseLabel');
+      const timerLabel = document.getElementById('breathTimerLabel');
+
+      btn.textContent = 'Hentikan Panduan Napas';
+
+      let secondInCycle = 0;
+
+      function updateBreathStep() {
+        if (secondInCycle < 4) {
+          const rem = 4 - secondInCycle;
+          phaseLabel.textContent = 'TARIK NAPAS';
+          timerLabel.textContent = `${rem}s`;
+          circle.style.transform = 'scale(1.16)';
+          circle.style.borderColor = '#38BDF8';
+        } else if (secondInCycle < 8) {
+          const rem = 8 - secondInCycle;
+          phaseLabel.textContent = 'TAHAN TENANG';
+          timerLabel.textContent = `${rem}s`;
+          circle.style.transform = 'scale(1.16)';
+          circle.style.borderColor = '#C084FC';
+        } else {
+          const rem = 14 - secondInCycle;
+          phaseLabel.textContent = 'HEMBUSKAN';
+          timerLabel.textContent = `${rem}s`;
+          circle.style.transform = 'scale(0.95)';
+          circle.style.borderColor = '#34D399';
+        }
+        secondInCycle = (secondInCycle + 1) % 14;
+      }
+
+      updateBreathStep();
+      breathingInterval = setInterval(updateBreathStep, 1000);
+    }
+
+    function stopBreathingExercise() {
+      isBreathingActive = false;
+      if (breathingInterval) {
+        clearInterval(breathingInterval);
+        breathingInterval = null;
+      }
+      const btn = document.getElementById('toggleBreathBtn');
+      const circle = document.getElementById('breathingCircle');
+      const phaseLabel = document.getElementById('breathPhaseLabel');
+      const timerLabel = document.getElementById('breathTimerLabel');
+
+      if (btn) btn.textContent = 'Mulai Panduan Napas Tenang';
+      if (circle) {
+        circle.style.transform = 'scale(1)';
+        circle.style.borderColor = 'rgba(251, 191, 36, 0.7)';
+      }
+      if (phaseLabel) phaseLabel.textContent = 'SIAP';
+      if (timerLabel) timerLabel.textContent = '4-4-6';
+    }
+
+    function triggerQuickDistraction(actionMessage) {
+      closeUrgentCalmModal();
+      showToast(actionMessage, 'purple');
+    }
+
+    // =====================================================================
+    // MODAL CONTROLS (VICTORY, SETTINGS, RELAPSE)
+    // =====================================================================
+    function openVictoryModal() {
+      const modal = document.getElementById('victoryModal');
+      modal.classList.remove('opacity-0', 'invisible');
+      modal.querySelector('.modal-content').classList.remove('scale-95');
+    }
+
+    function closeVictoryModal() {
+      const modal = document.getElementById('victoryModal');
+      modal.classList.add('opacity-0', 'invisible');
+      modal.querySelector('.modal-content').classList.add('scale-95');
+    }
+
+    function openSettingsModal() {
+      document.getElementById('dailyDepositInput').value = appState.dailyDepositEstimate;
+      const modal = document.getElementById('settingsModal');
+      modal.classList.remove('opacity-0', 'invisible');
+      modal.querySelector('.modal-content').classList.remove('scale-95');
+    }
+
+    function closeSettingsModal() {
+      const modal = document.getElementById('settingsModal');
+      modal.classList.add('opacity-0', 'invisible');
+      modal.querySelector('.modal-content').classList.add('scale-95');
+    }
+
+    function setDepositPreset(val) {
+      document.getElementById('dailyDepositInput').value = val;
+    }
+
+    function saveSettings() {
+      const val = parseInt(document.getElementById('dailyDepositInput').value, 10);
+      if (!isNaN(val) && val >= 1000) {
+        appState.dailyDepositEstimate = val;
+        saveState();
+        renderApp();
+        closeSettingsModal();
+        showToast(`Estimasi deposit harian diubah menjadi ${formatRupiah(val)}`, 'success');
+      } else {
+        showToast('Masukkan nominal yang valid minimal Rp 1.000', 'warning');
+      }
+    }
+
+    function openRelapseModal(targetMode = 'judol') {
+      relapseTargetMode = targetMode;
+      const titleEl = document.getElementById('relapseModalTitle');
+      const descEl = document.getElementById('relapseModalDesc');
+
+      if (targetMode === 'pmo') {
+        titleEl.textContent = 'Jatuh Bukan Akhir Segalanya';
+        descEl.innerHTML = 'Tidak apa-apa jika kamu tergelincir, jangan membenci dirimu sendiri. Akui dengan jujur, bertaubat, lalu <span class="text-purple-300 font-bold">bangkit dan mulai bersih lagi dari 0% sekarang</span>.';
+      } else {
+        titleEl.textContent = 'Konfirmasi Reset Streak Judol';
+        descEl.innerHTML = 'Apakah kamu benar-benar tergelincir melakukan deposit judi online? Mengaku jujur adalah langkah awal bangkit lagi, namun seluruh progres bulan ini akan diulang dari <span class="text-rose-400 font-bold">0%</span>.';
+      }
+
+      const modal = document.getElementById('relapseModal');
+      modal.classList.remove('opacity-0', 'invisible');
+      modal.querySelector('.modal-content').classList.remove('scale-95');
+    }
+
+    function closeRelapseModal() {
+      const modal = document.getElementById('relapseModal');
+      modal.classList.add('opacity-0', 'invisible');
+      modal.querySelector('.modal-content').classList.add('scale-95');
+    }
+
+    function confirmRelapseReset() {
+      if (relapseTargetMode === 'pmo') {
+        const mId = pmoState.activeMonthId;
+        pmoState.checkedDays[mId] = [];
+        pmoState.currentSimulatedDay[mId] = MONTH_CONFIGS[mId].startActiveDay;
+        pmoState.victoryShownForMonth[mId] = false;
+        saveState();
+        renderPmoApp();
+        closeRelapseModal();
+        showToast('Jatuh bukan akhir segalanya. Bangkit dan mulai bersih lagi detik ini!', 'purple');
+      } else {
+        const mId = appState.activeMonthId;
+        appState.checkedDays[mId] = [];
+        appState.currentSimulatedDay[mId] = MONTH_CONFIGS[mId].startActiveDay;
+        appState.victoryShownForMonth[mId] = false;
+        saveState();
+        renderApp();
+        closeRelapseModal();
+        showToast('Streak di-reset ke 0%. Jangan menyerah, mulai bersih detik ini juga!', 'danger');
+      }
+    }
+
+    // Inisialisasi Aplikasi
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      updateUserNameUI();
+      switchAppMode(currentAppView);
+    });
+  </script>
+</body>
+</html>
